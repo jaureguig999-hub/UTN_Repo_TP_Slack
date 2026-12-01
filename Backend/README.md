@@ -1,195 +1,166 @@
 # Documentación del Backend — API de Espacios de Trabajo (estilo Slack)
 
-> Documentación de alcance, rutas, endpoints y middlewares del proyecto.
-> Última actualización: Noviembre 2026.
+> API REST desarrollada con **Node.js, Express 5 y MongoDB (Mongoose)** para el Trabajo Integrador Final Full Stack (UTN).
+
+- **API desplegada (Vercel):** `https://utnrepotpslack-backend.vercel.app`
+- **Documentación Swagger / OpenAPI:** `https://utnrepotpslack-backend.vercel.app/api/docs`
+- **Frontend desplegado (Vercel):** `https://utn-repo-tp-slack.vercel.app`
+- **Colección de Postman:** [SLACK API.postman_collection.json](./docs/SLACK%20API.postman_collection.json)
 
 ---
 
-## 1. Alcance del proyecto
+## 1. Alcance e Implementación
 
-El backend implementa una **API REST** que da soporte a una aplicación de mensajería y colaboración tipo **Slack**, permitiendo gestionar usuarios, espacios de trabajo (workspaces), membresías y canales.
+- **Autenticación y seguridad (`/api/auth` y `/api/users/me`)**
+  - Registro de usuarios con contraseña hasheada con `bcrypt` (12 rondas).
+  - Envío de correo de verificación mediante `nodemailer` (Gmail) con token JWT de 7 días.
+  - Endpoint público de verificación de cuenta (`GET /api/auth/verify-email`) y reenvío de verificación (`GET /api/auth/verify-email/:email/resend`).
+  - Recuperación y restablecimiento de contraseña (`POST /api/auth/forgot-password` y `POST /api/auth/reset-password` con JWT de 1 hora y `purpose: 'password_reset'`).
+  - Inicio de sesión (`POST /api/auth/login`) que valida cuenta activa + email verificado y devuelve un JWT con expiración de 24 horas.
+  - Consulta de perfil del usuario autenticado (`GET /api/users/me`), protegida por JWT y sin exponer `password`.
+- **Espacios de trabajo (`/api/workspaces`)**
+  - Listado de workspaces del usuario autenticado con sus miembros (`GET /api/workspaces`).
+  - Creación de workspace asignando automáticamente al creador el rol `owner` (`POST /api/workspaces`).
+  - Detalle (`GET /:workspace_id`), edición (`PUT /:workspace_id`, roles `owner`/`admin`) y eliminación en cascada (`DELETE /:workspace_id`, rol `owner` — elimina miembros, canales y mensajes asociados).
+- **Miembros (`/api/workspaces/:workspace_id/members`)**
+  - Listado de miembros (`GET`), alta por email con asignación de rol (`POST`, `owner` puede asignar `admin`/`user` y `admin` solo `user`) y baja de miembro (`DELETE /:member_id`, respetando jerarquía de roles y protegiendo al `owner`).
+- **Canales (`/api/workspaces/:workspace_id/channels`)**
+  - CRUD completo: listar (`GET`), detalle (`GET /:channel_id`), crear (`POST`), actualizar (`PUT /:channel_id`) y eliminar en cascada con sus mensajes (`DELETE /:channel_id`). Creación/edición/eliminación restringidas a `owner` y `admin`.
+- **Mensajes de canal (`/api/workspaces/:workspace_id/channels/:channel_id/messages`)**
+  - Listar mensajes cronológicamente (`GET`, populando autor sin `password`), enviar mensaje (`POST`), editar mensaje propio (`PUT /:message_id`, solo autor) y eliminar mensaje (`DELETE /:message_id`, autor, `owner` o `admin`).
 
-Funcionalidades cubiertas actualmente:
+---
 
-- **Autenticación y cuenta de usuario**
-  - Registro de usuarios con contraseña encriptada (bcrypt).
-  - Inicio de sesión basado en **JWT** (JsonWebTokens firmados con HS256).
-  - Verificación de email por token (link enviado por mail con Nodemailer).
-  - Reenvío del mail de verificación.
-  - Restablecimiento de contraseña (olvidé mi contraseña → token → nueva contraseña).
-- **Gestión de espacios de trabajo (workspaces)**
-  - Listado de workspaces según las membresías del usuario autenticado.
-  - Creación de workspaces (el creador queda como miembro con rol `owner`).
-  - Obtención de un workspace por id.
-  - Listado de miembros (membresías) de un workspace.
-  - Actualización de nombre/descripción (restringido a `owner` y `admin`).
-  - Eliminación de workspace y sus membresías (restringido a `owner`).
-- **Endpoints de usuarios** (consulta de usuarios registrados).
-
-Funcionalidades **planificadas / en desarrollo** (no implementadas aún):
-
-- Invitación de miembros por email (`POST /api/workspaces/:workspace_id/members/invite`).
-- Aceptación de invitación por token (`GET /api/workspaces/:workspace_id/members/accept-invite/:invitation_token`).
-- Eliminación de miembros (`DELETE /api/workspaces/:workspace_id/members/:member_id`).
-- Módulo de **canales y mensajes** (existen modelos `channel`, `channelMessage` y `directMessage`, y un router de channels con un endpoint de prueba que **no está montado** en la app).
-
-### Stack tecnológico
+## 2. Stack Tecnológico y Arquitectura en Capas
 
 | Componente | Tecnología |
 |---|---|
-| Runtime | Node.js (módulos ES, `type: module`) |
+| Runtime | Node.js (ES Modules, `type: module`) |
 | Framework HTTP | Express 5 |
-| Base de datos | MongoDB (Mongoose) — también existe config para MySQL (mysql2) |
-| Autenticación | JWT (`jsonwebtoken`) |
-| Encriptación | `bcrypt` |
-| Emails | `nodemailer` (cuenta Gmail) |
-| CORS | `cors` |
-| Configuración | `dotenv` (variables en `.env`) |
-| Deploy | `vercel.json` incluido para despliegue en Vercel |
+| Base de datos | MongoDB Atlas + Mongoose |
+| Autenticación | JWT (`jsonwebtoken`, expiración 24h) |
+| Encriptación | `bcrypt` (passwords) + `node:crypto` AES-256-GCM (logger) |
+| Emails | `nodemailer` (Gmail App Password) |
+| Documentación | `swagger-jsdoc` + `swagger-ui-express` + Postman Collection JSON |
+| Deploy | Vercel (`vercel.json` con `@vercel/node`, exporta `app` en `src/main.js`) |
 
-### Arquitectura (en capas)
-
+```text
+Backend/
+├── docs/
+│   └── SLACK API.postman_collection.json
+├── scripts/
+│   └── descifrar-log-db.js
+├── src/
+│   ├── main.js                  → App Express, CORS, conexión MongoDB, routers y export para Vercel
+│   ├── config/                  → environment.config.js, mongo.config.js, mailer.config.js
+│   ├── routes/                  → auth.router.js, user.router.js, workspace.router.js, channels.router.js, channelMessages.router.js
+│   ├── controllers/             → auth, user, workspace, channel, channelMessage (HTTP req/res)
+│   ├── services/                → auth, user, workspace, channel, channelMessage (lógica de negocio)
+│   ├── repositories/            → user, workspace, member, channel, channelMessage (acceso a MongoDB)
+│   ├── models/                  → user, workspace, member, channel, channelMessage, requestLog
+│   ├── middlewares/             → auth.middleware.js, workspace.middleware.js, logger.middleware.js, error.middleware.js
+│   ├── docs/                    → openapi.config.js
+│   └── utils/                   → ServerError, bcrypt.util.js, email-templates.js, logger-crypto.util.js
+├── .env.example
+├── package.json
+└── vercel.json
 ```
-src/
-├── main.js                  → Punto de entrada: configura Express, middlewares globales y monta los routers
-├── config/                  → Conexiones (mongo, mysql, mailer) y variables de entorno
-├── routes/                  → Definición de rutas y aplicación de middlewares por endpoint
-├── controllers/             → Capa HTTP: leen el request, delegan en servicios y arman la response
-├── services/                → Lógica de negocio (validaciones, tokens, envío de mails)
-├── repositories/            → Acceso a datos (queries a MongoDB vía Mongoose)
-├── models/                  → Esquemas de Mongoose: user, workspace, member, channel, channelMessage, directMessage
-├── middlewares/             → auth, workspace (autorización por rol) y errorHandler centralizado
-├── dto/                     → Objetos de transferencia de datos (user.dto.js)
-└── utils/                   → Helpers: ServerError, bcrypt, plantillas de email
+
+---
+
+## 3. Middlewares
+
+### Globales (en `src/main.js`)
+1. `cors({ origin })`: habilita peticiones desde `URL_FRONTEND` y `URL_BACKEND`.
+2. `express.json()`: parsea bodies JSON.
+3. Conexión a MongoDB (`connectMongoDB()`): cachea la promesa de conexión (patrón serverless) y devuelve `503` si falla.
+4. `loggerMiddleware`: registra cada consulta en `RequestLog` cifrando bodies de escritura y excluyendo datos sensibles de `/api/auth`.
+5. `errorHandlerMiddleware`: centraliza `ServerError` (`error.status`), JSON inválido (`400`), `CastError` (`400`), `ValidationError` (`400`), clave duplicada `11000` (`409`) y errores inesperados (`500`).
+
+### Por ruta
+- **`authMiddleware`**: exige `Authorization: Bearer <token>`, verifica firma y expiración del JWT e inyecta `request.user`.
+- **`workspaceMiddleware(valid_roles)`**: valida `ObjectId`, verifica que el workspace exista (`404`), que `request.user` sea miembro (`403`) y que su rol esté en `valid_roles` (`403`).
+
+---
+
+## 4. Documentación de Endpoints
+
+Leyenda: 🌐 Público · 🔐 `authMiddleware` (JWT) · 🏢 `workspaceMiddleware(roles)`
+
+### Salud (`/`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/` | 🌐 | Verifica que la API esté activa (`200`). |
+
+### Autenticación (`/api/auth`)
+| Método | Ruta | Acceso | Body / Query | Descripción |
+|---|---|---|---|---|
+| `POST` | `/api/auth/register` | 🌐 | Body: `{ username, email, password }` | Crea usuario con password bcrypt y envía mail de verificación (`201`). |
+| `POST` | `/api/auth/login` | 🌐 | Body: `{ email, password }` | Valida credenciales, usuario activo y email verificado; devuelve `{ data: { auth_token } }` (expira en `24h`). |
+| `GET` | `/api/auth/verify-email` | 🌐 | Query: `?verification_token=...` | Verifica el token y marca `email_verificado: true`. |
+| `GET` | `/api/auth/verify-email/:email/resend` | 🌐 | Param: `:email` | Reenvía correo de verificación con respuesta uniforme anti-enumeración. |
+| `POST` | `/api/auth/forgot-password` | 🌐 | Body: `{ email }` | Envía enlace de restablecimiento de contraseña (JWT 1h). |
+| `POST` | `/api/auth/reset-password` | 🌐 | Body: `{ reset_token, password }` | Valida token `password_reset` y guarda la nueva contraseña hasheada. |
+
+### Usuarios (`/api/users`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/users/me` | 🔐 | Devuelve los datos del usuario autenticado (`_id`, `nombre`, `email`, etc., sin `password`). |
+
+### Espacios de Trabajo (`/api/workspaces`)
+| Método | Ruta | Acceso | Body | Descripción |
+|---|---|---|---|---|
+| `GET` | `/api/workspaces` | 🔐 | — | Lista todos los workspaces donde el usuario es miembro junto a sus miembros. |
+| `POST` | `/api/workspaces` | 🔐 | `{ name, description? }` | Crea un workspace (`name` máx 30, `description` máx 200) y asigna rol `owner` al creador (`201`). |
+| `GET` | `/api/workspaces/:workspace_id` | 🔐 🏢 `[]` | — | Obtiene el detalle de un workspace si el usuario es miembro. |
+| `PUT` | `/api/workspaces/:workspace_id` | 🔐 🏢 `['owner','admin']` | `{ name, description }` | Actualiza nombre y descripción del workspace y devuelve el documento actualizado. |
+| `DELETE` | `/api/workspaces/:workspace_id` | 🔐 🏢 `['owner']` | — | Elimina el workspace, sus miembros, canales y mensajes en cascada. |
+
+### Miembros (`/api/workspaces/:workspace_id/members`)
+| Método | Ruta | Acceso | Body | Descripción |
+|---|---|---|---|---|
+| `GET` | `/api/workspaces/:workspace_id/members` | 🔐 🏢 `[]` | — | Lista los miembros del workspace (`member_id`, `user_id`, `member_nombre`, `member_rol`). |
+| `POST` | `/api/workspaces/:workspace_id/members` | 🔐 🏢 `['admin','owner']` | `{ email, rol }` | Agrega un usuario registrado al workspace (`owner` asigna `admin`/`user`; `admin` solo `user`). |
+| `DELETE` | `/api/workspaces/:workspace_id/members/:member_id` | 🔐 🏢 `['owner','admin']` | — | Quita un miembro del workspace (no permite quitar al `owner`). |
+
+### Canales (`/api/workspaces/:workspace_id/channels`)
+| Método | Ruta | Acceso | Body | Descripción |
+|---|---|---|---|---|
+| `GET` | `/api/workspaces/:workspace_id/channels` | 🔐 🏢 `[]` | — | Lista los canales del workspace. |
+| `GET` | `/api/workspaces/:workspace_id/channels/:channel_id` | 🔐 🏢 `[]` | — | Obtiene el detalle de un canal verificando pertenencia al workspace. |
+| `POST` | `/api/workspaces/:workspace_id/channels` | 🔐 🏢 `['owner','admin']` | `{ name, description? }` | Crea un canal (`name` máx 50, `description` máx 1000). |
+| `PUT` | `/api/workspaces/:workspace_id/channels/:channel_id` | 🔐 🏢 `['owner','admin']` | `{ name, description? }` | Actualiza nombre y descripción del canal. |
+| `DELETE` | `/api/workspaces/:workspace_id/channels/:channel_id` | 🔐 🏢 `['owner','admin']` | — | Elimina el canal y todos sus mensajes. |
+
+### Mensajes de Canal (`/api/workspaces/:workspace_id/channels/:channel_id/messages`)
+| Método | Ruta | Acceso | Body | Descripción |
+|---|---|---|---|---|
+| `GET` | `/.../messages` | 🔐 🏢 `[]` | — | Lista los mensajes del canal ordenados cronológicamente (con autor populado sin `password`). |
+| `POST` | `/.../messages` | 🔐 🏢 `[]` | `{ content }` | Crea un mensaje en el canal (`content` máx 2000 caracteres). |
+| `PUT` | `/.../messages/:message_id` | 🔐 🏢 `[]` | `{ content }` | Edita un mensaje (restringido al autor del mensaje; marca `editado: true`). |
+| `DELETE` | `/.../messages/:message_id` | 🔐 🏢 `[]` | — | Elimina un mensaje (permitido al autor, `owner` o `admin`). |
+
+---
+
+## 5. Variables de Entorno y Ejecución Local
+
+Creá un archivo `Backend/.env` a partir de [Backend/.env.example](./.env.example):
+
+```env
+PORT=8080
+MONGO_DB_URI=TU_MONGO_URI
+MONGO_DB_NAME=slack_utn
+JWT_SECRET_KEY=TU_CLAVE_SECRETA_JWT
+GMAIL_USER=tu_email@gmail.com
+GMAIL_PASSWORD=tu_app_password_de_16_caracteres
+URL_BACKEND=http://localhost:8080
+URL_FRONTEND=http://localhost:5173
+LOGGER_PRIVATE_KEY=TU_CLAVE_PRIVADA_LOGGER
 ```
 
----
-
-## 2. Middlewares
-
-### Middlewares globales (aplican a TODOS los endpoints)
-
-Definidos en `src/main.js`, se ejecutan en este orden para cualquier request:
-
-| Orden | Middleware | Descripción |
-|---|---|---|
-| 1 | `cors()` | Habilita Cross-Origin Resource Sharing para cualquier origen. |
-| 2 | `express.json()` | Parsea el body JSON de las requests (permite leer `request.body`). |
-| 3 | Conexión MongoDB (inline) | Antes de cada request intenta `connectMongoDB()`. Si falla responde `503 { message: "No se pudo conectar a la base de datos" }` y no continúa. |
-| 4 | `errorHandlerMiddleware` | Último en la cadena: captura cualquier error lanzado con `next(error)` o `throw` en controllers/middlewares. Si el error tiene `status` (un `ServerError` esperable) responde con ese código y su mensaje; si no, loguea y responde `500 { ok:false, message: "Internal server error" }`. |
-
-### Middlewares por endpoint
-
-**`authMiddleware`** (`src/middlewares/auth.middleware.js`) — *Autenticación*
-
-- Exige el header `Authorization` (formato `Bearer <token>`): si falta o está mal formado responde `400`.
-- Verifica el JWT con `JWT_SECRET_KEY`; si el token es inválido, mal firmado, "del futuro" o expirado responde `401`.
-- Si es válido, inyecta `request.user = { id, name, email }` para que los controllers sepan quién consulta.
-
-**`workspaceMiddleware(valid_roles)`** (`src/middlewares/workspace.middleware.js`) — *Autorización sobre un workspace*
-
-- Middleware factory: recibe un array de roles permitidos (ej. `['owner']`, `['owner','admin']` o `[]` para "todos").
-- Valida que:
-  1. El workspace exista → si no, `404 "Workspace no encontrado"`.
-  2. El usuario autenticado tenga membresía en ese workspace → si no, `403 "No eres miembro de este espacio de trabajo"`.
-  3. Si `valid_roles` no está vacío, el rol de la membresía (`owner` | `admin` | `user`) esté en la lista → si no, `403 "No tienes permisos suficientes para hacer esta operacion"`.
-- Si todo pasa, inyecta `request.workspace` (el documento del workspace) para el controller.
-
-> ⚠️ Nota: este middleware se usa **siempre después** de `authMiddleware`, porque depende de `request.user`.
-
----
-
-## 3. Rutas montadas
-
-En `src/main.js` se montan tres routers bajo el prefijo `/api`:
-
-| Prefijo | Router | Archivo |
-|---|---|---|
-| `/api/auth` | `auth_router` | `src/routes/auth.router.js` |
-| `/api/users` | `user_router` | `src/routes/user.router.js` |
-| `/api/workspaces` | `workspace_router` | `src/routes/workspace.router.js` |
-
-> `src/routes/channels.router.js` existe (con `mergeParams: true` y un endpoint de prueba) pero **no está montado**: el `workspace_router.use('/:workspace_id/channels', channel_router)` está comentado en `workspace.router.js`.
-
----
-
-## 4. Endpoints
-
-Leyenda de middlewares: 🌐 = globales (cors, json, mongo, errorHandler) · 🔐 = `authMiddleware` · 🏢 = `workspaceMiddleware(roles)`
-
-### 4.1 `/api/auth` — Autenticación (públicos, sin authMiddleware)
-
-| Método | Ruta | Middlewares (además de los globales) | Descripción |
-|---|---|---|---|
-| `POST` | `/api/auth/register` | 🌐 | Registra un nuevo usuario. Valida email y datos, encripta la contraseña con bcrypt y envía un mail de verificación con un token JWT de 7 días. Responde `201`. |
-| `POST` | `/api/auth/login` | 🌐 | Inicia sesión. Valida email + contraseña y devuelve un `auth_token` (JWT firmado) para usar en el header `Authorization: Bearer <token>` del resto de la API. Responde `200` con `data.auth_token`. |
-| `GET` | `/api/auth/verify-email` | 🌐 | Verifica el email de un usuario. Recibe `?verification_token=...` por querystring (viene del link del mail que apunta al frontend) y marca la cuenta como verificada. |
-| `GET` | `/api/auth/verify-email/:email/resend` | 🌐 | Reenvía el mail de verificación. Recibe el email por path param; regenera el token y reenvía el mail. Responde siempre con mensaje genérico (no revela si la cuenta existe). |
-| `POST` | `/api/auth/forgot-password` | 🌐 | Paso 1 del restablecimiento de contraseña. Recibe `email` en el body y envía un mail con un link (al frontend) que contiene un `reset_token`. Respuesta genérica por seguridad. |
-| `POST` | `/api/auth/reset-password` | 🌐 | Paso 2 del restablecimiento. Recibe `reset_token` y `password` en el body; valida el token, busca al usuario y guarda la nueva contraseña encriptada. |
-
-### 4.2 `/api/users` — Usuarios (públicos, sin authMiddleware)
-
-| Método | Ruta | Middlewares (además de los globales) | Descripción |
-|---|---|---|---|
-| `GET` | `/api/users` | 🌐 | Devuelve la lista de todos los usuarios registrados (`data.users`). |
-| `GET` | `/api/users/:user_id` | 🌐 | Devuelve los datos de un usuario por su id (`data.user`). Si no existe responde `404 "User not found"`. |
-
-### 4.3 `/api/workspaces` — Espacios de trabajo (protegidos)
-
-| Método | Ruta | Middlewares (además de los globales) | Descripción |
-|---|---|---|---|
-| `GET` | `/api/workspaces` | 🔐 | Devuelve todos los workspaces asociados al usuario autenticado (sus membresías), incluyendo el rol de cada membresía. |
-| `POST` | `/api/workspaces` | 🔐 | Crea un nuevo workspace con `name` y `description` del body, y genera automáticamente la membresía con rol `owner` para el usuario autenticado. Responde `201`. |
-| `GET` | `/api/workspaces/:workspace_id` | 🔐 🏢(`[]` = cualquier miembro) | Devuelve los datos del workspace indicado. Solo accesible para miembros del workspace. |
-| `GET` | `/api/workspaces/:workspace_id/members` | 🔐 🏢(`[]` = cualquier miembro) | Devuelve la lista de miembros (membresías) del workspace. |
-| `PUT` | `/api/workspaces/:workspace_id` | 🔐 🏢(`['owner','admin']`) | Actualiza `name` y/o `description` del workspace. Solo `owner` o `admin`. |
-| `DELETE` | `/api/workspaces/:workspace_id` | 🔐 🏢(`['owner']`) | Elimina el workspace y todas sus membresías asociadas. Solo `owner`. |
-
-### 4.4 Endpoints planificados (aún no implementados)
-
-Definidos como tarea en `workspace.router.js`:
-
-- `(owner, admin)` `DELETE /api/workspaces/:workspace_id/members/:member_id` — quitar un miembro del workspace.
-- `(owner, admin)` `POST /api/workspaces/:workspace_id/members/invite` — invitar por email (rol `admin` o `user`, validar que el usuario exista, que no tenga ya membresía, crear membresía con `invitacion_aceptada: false` y enviar mail con link + token con expiración).
-- `(público)` `GET /api/workspaces/:workspace_id/members/accept-invite/:invitation_token` — valida el token de invitación y marca la membresía como aceptada.
-- Módulo de canales (`channels.router.js` ya tiene un endpoint de prueba `GET /:workspace_id/channels` sin montar).
-
----
-
-## 5. Códigos de respuesta comunes
-
-| Código | Significado | Cuándo ocurre |
-|---|---|---|
-| `200` | OK | Consultas y actualizaciones exitosas. |
-| `201` | Created | Registro de usuario y creación de workspace. |
-| `400` | Bad Request | Datos faltantes/inválidos (ej. email inválido, header Authorization ausente o malformado). |
-| `401` | Unauthorized | Token JWT inválido o expirado. |
-| `403` | Forbidden | El usuario no es miembro del workspace o su rol no alcanza para la operación. |
-| `404` | Not Found | Usuario o workspace inexistente. |
-| `500` | Internal Server Error | Error inesperado no controlado (manejado por `errorHandlerMiddleware`). |
-| `503` | Service Unavailable | Fallo de conexión con MongoDB antes de procesar el request. |
-
----
-
-## 6. Cómo correr el proyecto
-
+### Comandos
 ```bash
 npm install
-npm run dev    # modo desarrollo con --watch
-npm start      # producción
+npm run dev    # desarrollo con --watch
+npm start      # ejecucion tradicional
 ```
-
-### Script de logs (`LOGGER_PRIVATE_KEY`)
-
-Toma la clave del `.env`. No hace falta exportar nada a mano.
-
-```bash
-# Lista los logs que tienen body guardado
-npm run descifrar-log:db
-
-# Desencripta el body de un log puntual
-npm run descifrar-log:db -- 6afefc33b537f02fe3a25ee7
-```
-
-Variables de entorno requeridas en `.env` (ver `src/config/environment.config.js`): `MONGO_DB_URI`, `MONGO_DB_NAME`, `JWT_SECRET_KEY`, `GMAIL_USER`, `GMAIL_PASSWORD`, `URL_BACKEND`, `URL_FRONTEND`, `PORT` (y opcionalmente las de MySQL).

@@ -180,13 +180,14 @@ const openapiDefinition = {
 
             MemberListItem: {
                 type: 'object',
-                description: 'Membresia proyectada (id, nombre y rol del miembro)',
+                description: 'Membresia proyectada (id, user_id, nombre y rol del miembro)',
                 properties: {
                     member_id: { type: 'string' },
+                    user_id: { type: 'string' },
                     member_nombre: { type: 'string' },
                     member_rol: { type: 'string', enum: ['user', 'admin', 'owner'] }
                 },
-                required: ['member_id', 'member_nombre', 'member_rol']
+                required: ['member_id', 'user_id', 'member_nombre', 'member_rol']
             }
         },
 

@@ -418,6 +418,33 @@ workspace_router.get(
     getWorkspaceMembers
 )
 
+/**
+ * @openapi
+ * /api/workspaces/{workspace_id}/members:
+ *   post:
+ *     summary: Agrega un miembro registrado al workspace (owner o admin)
+ *     tags: [Workspaces]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: workspace_id
+ *         required: true
+ *         schema: { type: string }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [email, rol]
+ *             properties:
+ *               email: { type: string, format: email, example: pepe@mail.com }
+ *               rol: { type: string, enum: [user, admin], example: user }
+ *     responses:
+ *       201:
+ *         description: Miembro creado correctamente
+ */
 workspace_router.post(
     '/:workspace_id/members',
     authMiddleware,
