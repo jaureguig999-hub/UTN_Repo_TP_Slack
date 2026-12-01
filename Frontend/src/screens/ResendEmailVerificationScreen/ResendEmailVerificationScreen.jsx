@@ -6,6 +6,7 @@ import { resendEmailVerification } from '../../services/authService'
 import TextField from '../../Components/Form/TextField'
 import FormButton from '../../Components/Form/FormButton'
 import Alert from '../../Components/Alert/Alert'
+import BrandLogo from '../../Components/BrandLogo/BrandLogo'
 
 /*
 Aca llega el usuario que no recibio (o le expiro) el mail de verificacion.
@@ -27,13 +28,9 @@ function ResendEmailVerificationScreen() {
   return (
     <div className='form-screen'>
       <div className='form-card'>
-        <img
-          className='form-logo'
-          alt='Slack'
-          height='26'
-          title='Slack'
-          src='https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg'
-        />
+        <div className='form-logo-wrap'>
+          <BrandLogo />
+        </div>
         <h1 className='form-title'>Reenviar verificacion</h1>
         <p className='form-subtitle'>Ingresa tu correo para recibir un nuevo link de verificacion</p>
         <form className='form-stack' onSubmit={handleSubmit}>

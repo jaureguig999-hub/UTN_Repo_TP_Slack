@@ -33,7 +33,7 @@ app.get('/', (request, response) => {
     response.status(200).json({
         ok: true,
         status: 200,
-        message: 'API Slack UTN funcionando correctamente'
+        message: 'API TeamSpace UTN funcionando correctamente'
     })
 })
 

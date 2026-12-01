@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import useRequest from '../../hooks/useRequest'
 import { verifyEmail } from '../../services/authService'
 import Alert from '../../Components/Alert/Alert'
+import BrandLogo from '../../Components/BrandLogo/BrandLogo'
 
 /*
 Esta pantalla se abre desde el link del correo de verificacion.
@@ -40,13 +41,9 @@ function VerifyEmailScreen() {
   return (
     <div className='form-screen'>
       <div className='form-card'>
-        <img
-          className='form-logo'
-          alt='Slack'
-          height='26'
-          title='Slack'
-          src='https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg'
-        />
+        <div className='form-logo-wrap'>
+          <BrandLogo />
+        </div>
         <h1 className='form-title'>Verificacion de email</h1>
         <p className='form-subtitle'>Estamos verificando tu cuenta, esperá un momento</p>
 

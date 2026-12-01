@@ -7,6 +7,7 @@ import TextField from '../../Components/Form/TextField'
 import TextArea from '../../Components/Form/TextArea'
 import FormButton from '../../Components/Form/FormButton'
 import Alert from '../../Components/Alert/Alert'
+import BrandLogo from '../../Components/BrandLogo/BrandLogo'
 
 const NAME_MAX_LENGTH = 30
 const DESCRIPTION_MAX_LENGTH = 200
@@ -47,14 +48,10 @@ function CreateWorkspaceScreen() {
   return (
     <div className='form-screen'>
       <div className='form-card'>
-        <img
-          className='form-logo'
-          alt='Slack'
-          height='26'
-          title='Slack'
-          src='https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg'
-        />
-        <h1 className='form-title form-title--wrap'>Asigna un nombre a tu espacio de trabajo de Slack</h1>
+        <div className='form-logo-wrap'>
+          <BrandLogo />
+        </div>
+        <h1 className='form-title form-title--wrap'>Asigna un nombre a tu espacio de trabajo</h1>
         <p className='form-subtitle'>
           Elige algo que tu equipo reconozca fácilmente, como el nombre de la
           empresa o del equipo. Puedes modificarlo cuando quieras.

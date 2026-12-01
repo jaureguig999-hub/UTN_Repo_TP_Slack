@@ -13,7 +13,7 @@ function HomeScreeen() {
       <main className='home-main'>
         <div className='home-hero'>
           <h1 className='home-hero__title'>
-            {currentUser ? `¡Hola, ${currentUser.nombre}! Bienvenido a Slack` : '¡Bienvenido a Slack!'}
+            {currentUser ? `¡Hola, ${currentUser.nombre}! Bienvenido a TeamSpace` : '¡Bienvenido a TeamSpace!'}
           </h1>
           <p className='home-hero__subtitle'>
             Elegí un espacio de trabajo para entrar o creá uno nuevo para tu equipo.

@@ -6,6 +6,7 @@ import { register } from '../../services/authService'
 import TextField from '../../Components/Form/TextField'
 import FormButton from '../../Components/Form/FormButton'
 import Alert from '../../Components/Alert/Alert'
+import BrandLogo from '../../Components/BrandLogo/BrandLogo'
 
 function RegisterScreen() {
   const initial_state = { name: '', email: '', password: '' }
@@ -23,13 +24,9 @@ function RegisterScreen() {
   return (
     <div className='form-screen'>
       <div className='form-card'>
-        <img
-          className='form-logo'
-          alt='Slack'
-          height='26'
-          title='Slack'
-          src='https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg'
-        />
+        <div className='form-logo-wrap'>
+          <BrandLogo />
+        </div>
         <h1 className='form-title'>Registro de usuario</h1>
         <p className='form-subtitle'>Creá tu cuenta para empezar a usar la app</p>
         <form className='form-stack' onSubmit={handleSubmit}>
@@ -79,6 +76,7 @@ function RegisterScreen() {
         <p className='form-footer'>
           ¿Ya tenés cuenta? <Link to='/login'>Inicia sesión</Link>
         </p>
+        <p className='form-academic-note'>Proyecto académico Full Stack — UTN</p>
       </div>
     </div>
   )

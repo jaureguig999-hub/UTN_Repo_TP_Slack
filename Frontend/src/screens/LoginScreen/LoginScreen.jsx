@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router'
 import TextField from '../../Components/Form/TextField'
 import FormButton from '../../Components/Form/FormButton'
 import Alert from '../../Components/Alert/Alert'
+import BrandLogo from '../../Components/BrandLogo/BrandLogo'
 
 /*
 Siguiendo las practicas implementadas la conectar el formulario de login con nuesta API REST
@@ -52,13 +53,9 @@ function LoginScreen() {
     return (
         <div className='form-screen'>
             <div className='form-card'>
-                <img
-                    className='form-logo'
-                    alt='Slack'
-                    height='26'
-                    title='Slack'
-                    src='https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg'
-                />
+                <div className='form-logo-wrap'>
+                    <BrandLogo />
+                </div>
                 <h1 className='form-title'>Iniciar sesión</h1>
                 <p className='form-subtitle'>Ingresá con tu cuenta para volver a trabajar</p>
                 <form className='form-stack' onSubmit={handleSubmit}>
@@ -99,6 +96,7 @@ function LoginScreen() {
                     <br />
                     ¿No tenés cuenta? <Link to='/register'>Registrate</Link>
                 </p>
+                <p className='form-academic-note'>Proyecto académico Full Stack — UTN</p>
             </div>
         </div>
     )

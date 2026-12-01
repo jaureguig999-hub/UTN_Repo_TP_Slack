@@ -3,12 +3,10 @@ import { Link } from 'react-router'
 import { FaArrowRight } from 'react-icons/fa6'
 import './WorkspaceList.css'
 
-const WORKSPACE_AVATAR_URL = 'https://a.slack-edge.com/80588/img/avatars-teams/ava_0018-88.png'
-
 /*
-Colores para los recuadros de iniciales de los miembros.
+Colores para los recuadros de iniciales de los miembros y workspaces.
 El color se elige de forma deterministica a partir del nombre,
-asi que cada miembro siempre tiene el mismo color.
+asi que cada elemento siempre tiene el mismo color.
 */
 const MEMBER_COLORS = ['#2BAC76', '#1264A3', '#E01E5A', '#ECB22E', '#611F69', '#E8912D', '#0EB07D', '#C239B3']
 
@@ -66,11 +64,13 @@ export default function WorkspaceList() {
                                         className='workspace-item'
                                         to={`/workspace/${workspace.workspace_id}`}
                                     >
-                                        <img
-                                            className='workspace-item-avatar'
-                                            src={WORKSPACE_AVATAR_URL}
-                                            alt={`Avatar de ${workspace.workspace_nombre}`}
-                                        />
+                                        <span
+                                            className='workspace-item-avatar workspace-item-avatar--badge'
+                                            style={{ backgroundColor: getMemberColor(workspace.workspace_nombre || 'T') }}
+                                            aria-hidden='true'
+                                        >
+                                            {(workspace.workspace_nombre || 'T').charAt(0).toUpperCase()}
+                                        </span>
 
                                         <div className='workspace-item-info'>
                                             <span className='workspace-item-name'>{workspace.workspace_nombre}</span>

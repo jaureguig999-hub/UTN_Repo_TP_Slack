@@ -24,11 +24,9 @@ export function verificationEmailTemplate(verification_email_url) {
                                 <!-- Logo -->
                                 <tr>
                                     <td align="center" style="padding-bottom: 24px;">
-                                        <img
-                                            alt="Slack"
-                                            height="36"
-                                            src="https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg"
-                                        />
+                                        <span style="display: inline-block; background-color: #4a154b; color: #ffffff; font-size: 20px; font-weight: bold; padding: 10px 20px; border-radius: 10px; letter-spacing: -0.5px;">
+                                            TeamSpace
+                                        </span>
                                     </td>
                                 </tr>
 
@@ -107,11 +105,9 @@ export function resetPasswordEmailTemplate(reset_password_url) {
                                 <!-- Logo -->
                                 <tr>
                                     <td align="center" style="padding-bottom: 24px;">
-                                        <img
-                                            alt="Slack"
-                                            height="36"
-                                            src="https://a.slack-edge.com/bv1-13/slack_logo-97f7334.svg"
-                                        />
+                                        <span style="display: inline-block; background-color: #4a154b; color: #ffffff; font-size: 20px; font-weight: bold; padding: 10px 20px; border-radius: 10px; letter-spacing: -0.5px;">
+                                            TeamSpace
+                                        </span>
                                     </td>
                                 </tr>
 

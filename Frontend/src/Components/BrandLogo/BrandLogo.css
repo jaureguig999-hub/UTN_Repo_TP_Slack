@@ -1,0 +1,37 @@
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--brand);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+.brand-logo--compact {
+  font-size: 1.05rem;
+  gap: 7px;
+}
+
+.brand-logo--light {
+  color: #ffffff;
+}
+
+.brand-logo__icon {
+  flex-shrink: 0;
+}
+
+.form-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.form-academic-note {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}

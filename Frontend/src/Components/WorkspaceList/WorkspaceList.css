@@ -80,6 +80,15 @@ tarjeta con header, filas de workspaces con avatar, iniciales de miembros y flec
   flex-shrink: 0;
 }
 
+.workspace-item-avatar--badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
 .workspace-item-info {
   display: flex;
   flex-direction: column;
