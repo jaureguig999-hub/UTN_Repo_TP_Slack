@@ -3,7 +3,6 @@
 > API REST desarrollada con **Node.js, Express 5 y MongoDB (Mongoose)** para el Trabajo Integrador Final Full Stack (UTN).
 
 - **API desplegada (Vercel):** `https://utnrepotpslack-backend.vercel.app`
-- **Documentación Swagger / OpenAPI:** `https://utnrepotpslack-backend.vercel.app/api/docs`
 - **Frontend desplegado (Vercel):** `https://utn-repo-tp-slack.vercel.app`
 - **Colección de Postman:** [SLACK API.postman_collection.json](./docs/SLACK%20API.postman_collection.json)
 
@@ -41,7 +40,7 @@
 | Autenticación | JWT (`jsonwebtoken`, expiración 24h) |
 | Encriptación | `bcrypt` (passwords) + `node:crypto` AES-256-GCM (logger) |
 | Emails | `nodemailer` (Gmail App Password) |
-| Documentación | `swagger-jsdoc` + `swagger-ui-express` + Postman Collection JSON |
+| Documentación | `README.md` + Postman Collection JSON |
 | Deploy | Vercel (`vercel.json` con `@vercel/node`, exporta `app` en `src/main.js`) |
 
 ```text
@@ -59,7 +58,6 @@ Backend/
 │   ├── repositories/            → user, workspace, member, channel, channelMessage (acceso a MongoDB)
 │   ├── models/                  → user, workspace, member, channel, channelMessage, requestLog
 │   ├── middlewares/             → auth.middleware.js, workspace.middleware.js, logger.middleware.js, error.middleware.js
-│   ├── docs/                    → openapi.config.js
 │   └── utils/                   → ServerError, bcrypt.util.js, email-templates.js, logger-crypto.util.js
 ├── .env.example
 ├── package.json

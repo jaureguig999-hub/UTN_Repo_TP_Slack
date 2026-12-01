@@ -8,14 +8,13 @@ Aplicación web Full Stack inspirada en **Slack** para gestionar espacios de tra
 
 - **Frontend (React + Vite):** https://utn-repo-tp-slack.vercel.app
 - **Backend API (Node.js + Express):** https://utnrepotpslack-backend.vercel.app
-- **Swagger / OpenAPI Docs:** https://utnrepotpslack-backend.vercel.app/api/docs
 - **Repositorio GitHub (Monorepo):** https://github.com/jaureguig999-hub/UTN_Repo_TP_Slack
 
 ---
 
 ## Estructura del Monorepositorio
 
-- **[Backend/](./Backend/README.md):** API REST en Node.js + Express 5 + MongoDB (Mongoose), arquitectura en capas (`routes -> controllers -> services -> repositories`), `bcrypt`, JWT con expiración, `nodemailer`, `cors`, validación de inputs, manejo centralizado de errores, OpenAPI y colección de Postman ([SLACK API.postman_collection.json](./Backend/docs/SLACK%20API.postman_collection.json)).
+- **[Backend/](./Backend/README.md):** API REST en Node.js + Express 5 + MongoDB (Mongoose), arquitectura en capas (`routes -> controllers -> services -> repositories`), `bcrypt`, JWT con expiración, `nodemailer`, `cors`, validación de inputs, manejo centralizado de errores y colección de Postman ([SLACK API.postman_collection.json](./Backend/docs/SLACK%20API.postman_collection.json)).
 - **[Frontend/](./Frontend/README.md):** SPA en React 19 + Vite 8 + React Router 8, responsiva de `320px` a `2000px`, integrada con todos los endpoints del Backend.
 
 ---

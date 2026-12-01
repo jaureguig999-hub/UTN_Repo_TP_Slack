@@ -11,8 +11,6 @@ import user_router from "./routes/user.router.js";
 import workspace_router from "./routes/workspace.router.js";
 import cors from 'cors'
 import ENVIRONMENT from "./config/environment.config.js";
-import swaggerUi from "swagger-ui-express";
-import openapiSpec from "./docs/openapi.config.js";
 
 
 const PORT = ENVIRONMENT.PORT
@@ -38,16 +36,6 @@ app.get('/', (request, response) => {
         message: 'API Slack UTN funcionando correctamente'
     })
 })
-
-/*
-Documentacion con Swagger UI
-- UI interactiva:  GET /api/docs
-- Spec descargable: GET /api/docs/openapi.json
-*/
-app.get('/api/docs/openapi.json', (request, response) => {
-    response.json(openapiSpec)
-})
-app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec))
 
 app.use(async (req, res, next) => {
     try {
