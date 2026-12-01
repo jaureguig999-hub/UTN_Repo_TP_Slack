@@ -5,32 +5,43 @@ class ChannelRepository {
         const result = await Channel.create(
             {
                 nombre: name,
-                descripcion: description,
+                descripcion: description || '',
                 fk_id_espacio_trabajo: workspace_id
             }
         )
         return result
     }
 
+    async getById(channel_id) {
+        return await Channel.findById(channel_id)
+    }
+
     async deleteById(channel_id) {
         const result = await Channel.findByIdAndDelete(channel_id)
         return result
     }
+
+    async deleteAllByWorkspaceId(workspace_id) {
+        return await Channel.deleteMany({ fk_id_espacio_trabajo: workspace_id })
+    }
+
     async updateById(channel_id, name, description) {
         const result = await Channel.findByIdAndUpdate(
-            channel_id, 
-            { 
-                nombre: name, 
-                descripcion: description 
-            }, 
-            { new: true } //Hace que te devuelva el canal actualizado
+            channel_id,
+            {
+                nombre: name,
+                descripcion: description
+            },
+            { new: true, runValidators: true } //Hace que te devuelva el canal actualizado
         )
         return result
     }
-    async getAllChannelsByWorkpaceId(workspace_id) {
-        const result = await Channel.find({ fk_id_espacio_trabajo: workspace_id })
+
+    async getAllChannelsByWorkspaceId(workspace_id) {
+        const result = await Channel.find({ fk_id_espacio_trabajo: workspace_id }).sort({ fecha_creacion: 1 })
         return result
     }
 }
+
 const channel_repository = new ChannelRepository()
 export default channel_repository

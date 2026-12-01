@@ -22,12 +22,12 @@
 }
 
 .form-title {
-  font-size: 48px;
+  font-size: clamp(1.6rem, 4.2vw, 2.75rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   text-align: center;
-  white-space: nowrap; /* titulo siempre en una linea */
-  margin-bottom: 4px;
+  line-height: 1.2;
+  margin-bottom: 6px;
 }
 
 .form-logo {

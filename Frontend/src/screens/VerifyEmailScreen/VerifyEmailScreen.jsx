@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import useRequest from '../../hooks/useRequest'
 import { verifyEmail } from '../../services/authService'
 import Alert from '../../Components/Alert/Alert'
@@ -84,7 +84,7 @@ function VerifyEmailScreen() {
         </div>
 
         <p className='form-footer'>
-          Si no sos redirigido, <a href='/login'>iniciá sesion aca</a>
+          Si no sos redirigido, <Link to='/login'>iniciá sesion aca</Link>
         </p>
       </div>
     </div>

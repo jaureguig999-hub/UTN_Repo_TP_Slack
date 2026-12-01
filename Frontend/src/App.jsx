@@ -11,7 +11,7 @@ import CreateWorkspaceScreen from './screens/CreateWorkspaceScreen/CreateWorkspa
 import WorkspaceScreen from './screens/WorkspaceScreen/WorkspaceScreen'
 import { WorkspaceProvider } from './Contexts/WorkspaceContext'
 import AuthMiddleware from './Middlewares/AuthMiddleware'
-import { ChannelContext, ChannelContextProvider } from './Contexts/ChannelContext'
+import { ChannelContextProvider } from './Contexts/ChannelContext'
 
 const App = () => {
   return (
@@ -34,8 +34,8 @@ const App = () => {
             <WorkspaceProvider/>
           }
         >
-          <Route path='/workspace/:workspace_id' element={<WorkspaceScreen/>}/>
           <Route element={<ChannelContextProvider/>}>
+            <Route path='/workspace/:workspace_id' element={<WorkspaceScreen/>}/>
             <Route path='/workspace/:workspace_id/:channel_id' element={<WorkspaceScreen/>}/>
           </Route>
         </Route>

@@ -19,8 +19,25 @@ const PORT = ENVIRONMENT.PORT
 const app = express()
 
 
-app.use(cors())
+const allowedOrigins = [
+    ENVIRONMENT.URL_FRONTEND,
+    ENVIRONMENT.URL_BACKEND
+]
+    .filter(Boolean)
+    .map(url => url.replace(/\/+$/, ''))
+
+app.use(cors({
+    origin: allowedOrigins.length > 0 ? allowedOrigins : true
+}))
 app.use(express.json())
+
+app.get('/', (request, response) => {
+    response.status(200).json({
+        ok: true,
+        status: 200,
+        message: 'API Slack UTN funcionando correctamente'
+    })
+})
 
 /*
 Documentacion con Swagger UI
@@ -63,14 +80,18 @@ app.use(
 )
 
 
-app.listen(
-    PORT,
-    () => {
-        console.log(
-            `El servidor se esta escuchando correctamente en http://localhost:${PORT}`
-        )
-    }
-)
+if (!process.env.VERCEL) {
+    app.listen(
+        PORT,
+        () => {
+            console.log(
+                `El servidor se esta escuchando correctamente en http://localhost:${PORT}`
+            )
+        }
+    )
+}
+
+export default app
 
 /* 
 - Documentacion con swagger UI (Hecho)

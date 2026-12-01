@@ -1,34 +1,20 @@
-import user_repository from "../repositories/user.repository.js"
-import ServerError from "../utils/error.util.js"
+/*
+El controller es la capa HTTP: lee lo que llega en el request,
+delega la logica de negocio a la capa de servicios
+y arma la response para el cliente.
+*/
 
+import * as user_services from "../services/user.services.js"
 
-export async function getUsers(request, response) {
-    const user_list = await user_repository.get()
-    response.status(200).send({
-        message: "Get users list",
-        ok: true,
+export async function getMe(request, response) {
+    const user = await user_services.getCurrentUser(request.user.id)
+
+    return response.status(200).send({
+        message: "Get user details successfully",
         status: 200,
+        ok: true,
         data: {
-            users: user_list
+            user
         }
     })
-}
-
-export async function getUserById(request, response) {
-    const user_id = request.params.user_id
-    const user = await user_repository.getById(user_id)
-
-    if (!user) {
-        throw new ServerError("User not found", 404)
-    }
-    return response.status(200).send(
-        {
-            message: "Get user details successfully",
-            status: 200,
-            ok: true,
-            data: {
-                user: user
-            }
-        }
-    )
 }

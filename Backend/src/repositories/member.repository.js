@@ -6,13 +6,16 @@ class MemberRepository {
             fk_id_usuario: userId,
             fk_id_espacio_trabajo: workspaceId,
             rol: role,
-            active: true
+            activo: true
         })
     }
 
+    async getById(memberId) {
+        return await Member.findById(memberId)
+    }
+
     async deleteById(memberId) {
-        const result = await Member.findByIdAndDelete(memberId)
-        console.log(result)
+        return await Member.findByIdAndDelete(memberId)
     }
 
     async updateRoleById(memberId, role) {
@@ -42,17 +45,19 @@ class MemberRepository {
             'nombre fecha_creacion'
         )
 
-        return result.map(
-            membership => {
-                return {
-                    member_id: membership._id,
-                    member_rol: membership.rol,
-                    workspace_id: membership.fk_id_espacio_trabajo._id,
-                    workspace_nombre: membership.fk_id_espacio_trabajo.nombre,
-                    workspace_fecha_creacion: membership.fk_id_espacio_trabajo.fecha_creacion
+        return result
+            .filter(membership => membership.fk_id_espacio_trabajo)
+            .map(
+                membership => {
+                    return {
+                        member_id: membership._id,
+                        member_rol: membership.rol,
+                        workspace_id: membership.fk_id_espacio_trabajo._id,
+                        workspace_nombre: membership.fk_id_espacio_trabajo.nombre,
+                        workspace_fecha_creacion: membership.fk_id_espacio_trabajo.fecha_creacion
+                    }
                 }
-            }
-        )
+            )
     }
 
     /*
@@ -69,15 +74,18 @@ class MemberRepository {
         .find({fk_id_espacio_trabajo: workspace_id})
         .populate('fk_id_usuario', 'nombre')
 
-        return result.map(
-            membership => {
-                return {
-                    member_id: membership._id,
-                    member_nombre: membership.fk_id_usuario.nombre,
-                    member_rol: membership.rol
+        return result
+            .filter(membership => membership.fk_id_usuario)
+            .map(
+                membership => {
+                    return {
+                        member_id: membership._id,
+                        user_id: membership.fk_id_usuario._id,
+                        member_nombre: membership.fk_id_usuario.nombre,
+                        member_rol: membership.rol
+                    }
                 }
-            }
-        )
+            )
     }
 
     async getMembershipByUserAndWorkspace (user_id, workspace_id){

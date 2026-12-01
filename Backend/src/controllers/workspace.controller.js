@@ -25,9 +25,7 @@ export async function getAllWorkspaces (request, response) {
 }
 
 export async function createWorkspace (request, response) {
-    //Quien carancho quiere hacer esta operacion ?????
-    console.log('[CREATE WORKSPACE]', request.user)
-    const {name, description} = request.body
+    const {name, description} = request.body || {}
 
     //El servicio valida los datos, crea el workspace y la membresia owner
     const {workspace_created, owner_membership} = await workspace_services.createWorkspaceWithOwner(
@@ -90,7 +88,7 @@ export async function deleteWorkspaceById (request, response) {
 
 export async function updateWorkspaceById (request, response) {
     const { workspace_id } = request.params
-    const { name, description } = request.body
+    const { name, description } = request.body || {}
 
     //El servicio valida los datos y actualiza el workspace
     const workspace_updated = await workspace_services.updateWorkspace(workspace_id, name, description)
@@ -106,7 +104,7 @@ export async function updateWorkspaceById (request, response) {
 
 
 export async function createWorkspaceMember (request, response){
-    const { email, rol } = request.body
+    const { email, rol } = request.body || {}
 
     //El servicio valida el rol permitido segun quien lo crea y que el usuario no sea ya miembro
     const member_created = await workspace_services.createWorkspaceMember(
@@ -122,6 +120,25 @@ export async function createWorkspaceMember (request, response){
         status: 201,
         data: {
             member_created
+        }
+    })
+}
+
+export async function deleteWorkspaceMember(request, response) {
+    const { member_id } = request.params
+
+    const member_deleted = await workspace_services.deleteWorkspaceMember(
+        request.workspace._id,
+        member_id,
+        request.membership.rol
+    )
+
+    return response.status(200).send({
+        ok: true,
+        status: 200,
+        message: "Miembro eliminado correctamente",
+        data: {
+            member_deleted
         }
     })
 }

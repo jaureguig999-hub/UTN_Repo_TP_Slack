@@ -101,7 +101,15 @@ REGISTER (lógica del endpoint POST /api/auth/register)
 5. envia el mail de verificacion
 */
 export async function registerUser(username, email, password) {
-    if (!username || !email || !password) {
+    if (
+        !username
+        || !email
+        || !password
+        || typeof username !== 'string'
+        || typeof email !== 'string'
+        || typeof password !== 'string'
+        || !username.trim()
+    ) {
         throw new ServerError(
             "Email, password and username is required",
             400
@@ -171,6 +179,13 @@ export async function loginUser(email, password) {
         );
     }
 
+    if (!user.activo) {
+        throw new ServerError(
+            'Usuario esta desactivado de la plataforma, contactate con soporte si consideras que esto es un error',
+            403
+        )
+    }
+
     if (!user.email_verificado) {
         throw new ServerError(
             'Email no verificado',
@@ -178,15 +193,18 @@ export async function loginUser(email, password) {
         )
     }
 
-    /* Crear un token firmado de sesion */
+    /* Crear un token firmado de sesion con expiracion de 24 horas */
     const auth_token = jwt.sign(
         {
-            //Aca va a info que queres guardar en la credencial
+            //Aca va la info que queres guardar en la credencial
             id: user._id,
             name: user.nombre,
             email: user.email
         },
-        ENVIRONMENT.JWT_SECRET_KEY //Firmamos con esto
+        ENVIRONMENT.JWT_SECRET_KEY, //Firmamos con esto
+        {
+            expiresIn: '24h'
+        }
     )
 
     return auth_token

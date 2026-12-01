@@ -2,21 +2,18 @@ import React, { createContext, useContext, useEffect } from "react"
 import { Outlet, useParams } from "react-router"
 import useRequest from "../hooks/useRequest"
 import { getWorkspaceById, getWorkspaceMembers } from "../services/workspaceService"
+import { useAuth } from "../Middlewares/AuthMiddleware"
 
 /*
 Este contexto guarda a nivel de ruta los datos del workspace
 determinado por el workspace_id de la url /workspace/:workspace_id
-
-Consulta dos apis:
-- /api/workspaces/:workspace_id          -> datos del workspace
-- /api/workspaces/:workspace_id/members  -> lista de membresias
 */
 
 const WorkspaceContext = createContext(null)
 
 export function WorkspaceProvider() {
-
     const { workspace_id } = useParams()
+    const { currentUser } = useAuth() || {}
 
     const {
         loading: workspace_loading,
@@ -32,51 +29,45 @@ export function WorkspaceProvider() {
         sendRequest: sendMembersRequest
     } = useRequest()
 
-    useEffect(
-        () => {
-            sendWorkspaceRequest(
-                () => getWorkspaceById(workspace_id)
-            )
-            sendMembersRequest(
-                () => getWorkspaceMembers(workspace_id)
-            )
-        },
-        [workspace_id]
-    )
+    function reloadWorkspace() {
+        return sendWorkspaceRequest(() => getWorkspaceById(workspace_id))
+    }
 
-    /* Por ahora mostramos por consola los estados de las apis y el estado de carga */
-    useEffect(
-        () => {
-            console.log('[Workspace API] Estado de carga:', workspace_loading)
-            console.log('[Workspace API] Respuesta:', workspace_response)
-            console.log('[Workspace API] Error:', workspace_error)
-        },
-        [workspace_loading, workspace_response, workspace_error]
-    )
+    function reloadMembers() {
+        return sendMembersRequest(() => getWorkspaceMembers(workspace_id))
+    }
 
-    useEffect(
-        () => {
-            console.log('[Members API] Estado de carga:', members_loading)
-            console.log('[Members API] Respuesta:', members_response)
-            console.log('[Members API] Error:', members_error)
-        },
-        [members_loading, members_response, members_error]
-    )
+    useEffect(() => {
+        reloadWorkspace()
+        reloadMembers()
+    }, [workspace_id])
+
+    const workspace = workspace_response?.data?.workspace_selected || null
+    const members = members_response?.data?.members || []
+    const myMembership = currentUser
+        ? members.find((member) => String(member.user_id) === String(currentUser._id)) || null
+        : null
+    const myRole = myMembership?.member_rol || null
 
     return (
         <WorkspaceContext.Provider
-            value={
-                {
-                    workspace_loading,
-                    workspace_response,
-                    workspace_error,
-                    members_loading,
-                    members_response,
-                    members_error
-                }
-            }
+            value={{
+                workspace_id,
+                workspace,
+                members,
+                myMembership,
+                myRole,
+                workspace_loading,
+                workspace_response,
+                workspace_error,
+                members_loading,
+                members_response,
+                members_error,
+                reloadWorkspace,
+                reloadMembers
+            }}
         >
-            <Outlet/>
+            <Outlet />
         </WorkspaceContext.Provider>
     )
 }

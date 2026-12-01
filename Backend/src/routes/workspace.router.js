@@ -6,10 +6,12 @@ import {
     getWorkspaceMembers,
     deleteWorkspaceById,
     updateWorkspaceById,
-    createWorkspaceMember
+    createWorkspaceMember,
+    deleteWorkspaceMember
 } from '../controllers/workspace.controller.js'
 import authMiddleware from '../middlewares/auth.middleware.js'
 import workspaceMiddleware from '../middlewares/workspace.middleware.js'
+import channel_router from './channels.router.js'
 
 const workspace_router = express.Router()
 
@@ -423,6 +425,34 @@ workspace_router.post(
     createWorkspaceMember
 )
 
+/**
+ * @openapi
+ * /api/workspaces/{workspace_id}/members/{member_id}:
+ *   delete:
+ *     summary: Elimina un miembro del workspace (owner o admin)
+ *     tags: [Workspaces]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: workspace_id
+ *         required: true
+ *         schema: { type: string }
+ *       - in: path
+ *         name: member_id
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: Miembro eliminado correctamente
+ */
+workspace_router.delete(
+    '/:workspace_id/members/:member_id',
+    authMiddleware,
+    workspaceMiddleware(['owner', 'admin']),
+    deleteWorkspaceMember
+)
+
 
 /**
  * @openapi
@@ -662,32 +692,9 @@ workspace_router.put(
     updateWorkspaceById
 )
 
-/*
-Crear los endpoints
-
-EJERCITACION PARA AHORA
-- (owner) DELETE /api/workspace/:workspace_id => Elimina espacio de trabajo (HECHO)
-- (owner, admin) PUT /api/workspace/:workspace_id => Actualizar nombre/descripcion del espacio de trabajo
-
-Tarea:
-- (todos) get /api/workspace/:workspace_id/members
-- (owner, admin) DELETE /api/workspace/:workspace_id/members/:member_id
-- (owner, admin) POST /api/workspace/:workspace_id/members/invite
-    body: email (el email del usuario a invitar)
-    - Revisar que el rol con el que se crea sea 'admin' o 'user'
-    - Revisar que el usuario a invitar exista
-    - Revisar que no este ya agregado al workspace (que tenga una membresia)
-    - Crear la membresia con una propiedad 'invitacion_aceptada': false
-    - Enviar un mail con un link para "aceptar invitacion" (debe tener una expiracion y debe enviar un token)
-        - Ese link hara un GET hacia /api/workspace/:workspace_id/members/accept-invite/:invitation_token
-
-- (todos) Unauthentified /api/workspace/:workspace_id/members/accept-invite/:invitation_token
-    - Verifica que el invitation_token sea valido y edita la membersia para marcar que lo acepto
-*/
-
-/* workspace_router.use(
+workspace_router.use(
     '/:workspace_id/channels',
     channel_router
-) */
+)
 
 export default workspace_router

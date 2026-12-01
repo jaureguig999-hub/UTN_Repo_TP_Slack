@@ -16,7 +16,7 @@ El body puede ser de distintos tipos de dato:
 
 export async function register(request, response) {
 
-    const { username, email, password } = request.body
+    const { username, email, password } = request.body || {}
 
     //Toda la logica de negocio vive en la capa de servicios
     await auth_services.registerUser(username, email, password)
@@ -39,7 +39,7 @@ Los JWT son objetos de JS (JSON) pasados a string (HS256) con una firma
 */
 
 export async function login(request, response) {
-    const { email, password } = request.body;
+    const { email, password } = request.body || {};
 
     //El servicio valida, compara la password y crea el token de acceso
     const auth_token = await auth_services.loginUser(email, password)
@@ -89,7 +89,7 @@ export async function resendVerificationEmail (request, response){
 
 
 export async function forgotPassword (request, response){
-    const {email} = request.body
+    const {email} = request.body || {}
 
     //El servicio valida el email y decide si corresponde enviar el mail de restablecimiento
     await auth_services.forgotPassword(email)
@@ -107,7 +107,7 @@ export async function forgotPassword (request, response){
 export async function resetPassword (request, response){
     //El token viene desde el link del mail (querystring del FRONTEND)
     //y la nueva password desde el formulario de restablecimiento
-    const {reset_token, password} = request.body
+    const {reset_token, password} = request.body || {}
 
     //El servicio valida el token, busca al usuario y guarda la nueva password encriptada
     await auth_services.resetPassword(reset_token, password)

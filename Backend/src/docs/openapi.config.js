@@ -13,6 +13,7 @@ el codigo (controllers, services y middlewares), no casos inventados.
 import path from 'path'
 import { fileURLToPath } from 'url'
 import swaggerJSDoc from 'swagger-jsdoc'
+import ENVIRONMENT from '../config/environment.config.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -37,16 +38,22 @@ const openapiDefinition = {
             '`{ ok: false, status: 500, message: "Internal server error" }`. ' +
             'Si MongoDB no esta disponible se responde 503 con `{ message: "No se pudo conectar a la base de datos" }`.\n\n' +
             '**Autenticacion**: JWT Bearer en el header `Authorization: bearer <token>`. ' +
-            'El token se obtiene de `POST /api/auth/login` y no expira.'
+            'El token se obtiene de `POST /api/auth/login` y expira en 24 horas.'
     },
 
     servers: [
+        ...(ENVIRONMENT.URL_BACKEND
+            ? [{ url: ENVIRONMENT.URL_BACKEND.replace(/\/+$/, ''), description: 'Servidor configurado (URL_BACKEND)' }]
+            : []),
+        {
+            url: 'https://utnrepotpslack-backend.vercel.app',
+            description: 'Produccion (Vercel)'
+        },
         {
             url: 'http://localhost:8080',
             description: 'Servidor local'
         }
-        // Agregar aca la URL de produccion (Vercel) cuando exista
-    ],
+    ].filter((server, index, arr) => arr.findIndex(s => s.url === server.url) === index),
 
     tags: [
         {
@@ -55,11 +62,19 @@ const openapiDefinition = {
         },
         {
             name: 'Users',
-            description: 'Consultas de usuarios'
+            description: 'Consulta del usuario autenticado'
         },
         {
             name: 'Workspaces',
             description: 'Espacios de trabajo y sus membresias (requieren JWT Bearer)'
+        },
+        {
+            name: 'Channels',
+            description: 'Canales dentro de cada espacio de trabajo (requieren JWT Bearer y membresia)'
+        },
+        {
+            name: 'Messages',
+            description: 'Mensajes dentro de los canales (requieren JWT Bearer y membresia)'
         }
     ],
 
