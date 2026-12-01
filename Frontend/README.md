@@ -1,8 +1,8 @@
-# Documentación del Frontend — App estilo Slack (React + Vite)
+# Documentación del Frontend — TeamSpace (React + Vite)
 
 > Interfaz web responsiva (`320px` a `2000px`) desarrollada con **React 19, Vite 8 y React Router 8**, integrada completamente con la API REST del Backend.
 
-- **Aplicación web desplegada (Vercel):** `https://utn-repo-tp-slack.vercel.app`
+- **Aplicación web desplegada (Vercel):** `https://utn-teamspace.vercel.app`
 - **API Backend consumida:** `https://utnrepotpslack-backend.vercel.app`
 
 ---

@@ -1,9 +1,9 @@
-# Documentación del Backend — API de Espacios de Trabajo (estilo Slack)
+# Documentación del Backend — TeamSpace API (Espacios de Trabajo y Canales)
 
 > API REST desarrollada con **Node.js, Express 5 y MongoDB (Mongoose)** para el Trabajo Integrador Final Full Stack (UTN).
 
 - **API desplegada (Vercel):** `https://utnrepotpslack-backend.vercel.app`
-- **Frontend desplegado (Vercel):** `https://utn-repo-tp-slack.vercel.app`
+- **Frontend desplegado (Vercel):** `https://utn-teamspace.vercel.app`
 - **Colección de Postman:** [SLACK API.postman_collection.json](./docs/SLACK%20API.postman_collection.json)
 
 ---

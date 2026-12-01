@@ -1,12 +1,12 @@
-# Slack Clone — Trabajo Integrador Final Full Stack (UTN)
+# TeamSpace — Trabajo Integrador Final Full Stack (UTN)
 
-Aplicación web Full Stack inspirada en **Slack** para gestionar espacios de trabajo (`workspaces`), miembros por rol, canales temáticos y mensajería dentro de cada canal, con autenticación segura mediante JWT y verificación de correo electrónico.
+Aplicación web Full Stack estilo mensajería colaborativa (**TeamSpace**) para gestionar espacios de trabajo (`workspaces`), miembros por rol, canales temáticos y mensajería dentro de cada canal, con autenticación segura mediante JWT y verificación de correo electrónico.
 
 ---
 
 ## Despliegues Públicos (Vercel + MongoDB Atlas)
 
-- **Frontend (React + Vite):** https://utn-repo-tp-slack.vercel.app
+- **Frontend (React + Vite):** https://utn-teamspace.vercel.app
 - **Backend API (Node.js + Express):** https://utnrepotpslack-backend.vercel.app
 - **Repositorio GitHub (Monorepo):** https://github.com/jaureguig999-hub/UTN_Repo_TP_Slack
 
