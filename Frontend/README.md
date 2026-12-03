@@ -18,21 +18,23 @@
 - **`/reset-password`** (`ResetPasswordScreen`): procesa `?reset_token=...`, valida confirmación de contraseña y actualiza la clave.
 
 ### Pantallas Protegidas (`AuthMiddleware` + JWT)
-- **`/` y `/home`** (`HomeScreeen`): muestra la barra superior con el usuario autenticado (`GET /api/users/me`), botón de **Cerrar sesión** y el listado de espacios de trabajo con sus miembros (`WorkspaceList`).
+- **`AppHeader` (cabecera global):** incluye botón marcado `← Mis espacios` y un **menú desplegable de perfil** al hacer clic en tu avatar/nombre que muestra los datos reales de `GET /api/users/me` (nombre, email, estado de verificación, fecha de ingreso) junto al botón **Cerrar sesión**.
+- **`/` y `/home`** (`HomeScreeen`): saludo personalizado y listado de espacios de trabajo con sus miembros (`WorkspaceList`).
 - **`/workspaces/new`** (`CreateWorkspaceScreen`): formulario para crear un nuevo espacio de trabajo (validación de longitud máxima: nombre 30 caracteres, descripción 200).
 - **`/workspace/:workspace_id` y `/workspace/:workspace_id/:channel_id`** (`WorkspaceScreen`):
-  - **Detalle, edición y eliminación de Workspace:** ver datos y rol del usuario actual (`owner`, `admin`, `user`); editar nombre/descripción (`owner`/`admin`) y eliminar en cascada (`owner`).
-  - **Gestión de Miembros:** listar miembros con rol, agregar usuarios registrados por email (`owner`/`admin`) y quitar miembros respetando permisos.
-  - **Gestión de Canales (`ChannelSidebar` + `ChannelChat`):** listar canales, crear nuevos (`owner`/`admin`), ver detalle, editar y eliminar canales.
-  - **Mensajería del Canal:** lectura de mensajes ordenada cronológicamente (actualización automática cada 8 segundos en pestañas activas + botón **Actualizar**), envío de mensajes (`Enter` o botón), edición inline de mensajes propios y eliminación (autor, `owner` o `admin`).
+  - **Barra lateral de Canales (`ChannelSidebar`):** fija a la izquierda en escritorio, lista scrolleable de canales y creación rápida (`owner`/`admin`).
+  - **Modal de Miembros:** accesible desde `Miembros (N)`, con el formulario **Agregar miembro** fijo en la parte superior y la lista de miembros con scroll interno debajo (`owner`/`admin` pueden agregar y quitar según jerarquía).
+  - **Modal de Info del espacio:** detalle del workspace, edición (`owner`/`admin`) y eliminación en cascada (`owner`).
+  - **Mensajería del Canal (`ChannelChat`):** lectura cronológica de mensajes, envío con `Enter` o botón, edición inline de mensajes propios, eliminación (autor, `owner` o `admin`), y botón manual **`↻ Actualizar`** (pensado para arquitectura HTTP REST sin WebSockets en Vercel Serverless).
 
 ---
 
 ## 2. Diseño Responsivo (320px a 2000px)
 
-- **Escritorio (`> 1060px` hasta `2000px`):** vista de 3 columnas estilo Slack (sidebar de canales, detalle del espacio + chat, panel de miembros).
-- **Tablet (`721px` – `1060px`):** 2 columnas principales y panel de miembros debajo.
-- **Móvil (`320px` – `720px`):** barra superior de pestañas (**Canales | Chat e Info | Miembros**) para navegar cómodamente sin desbordes horizontales.
+- **Escritorio (`> 720px` hasta `2000px`):** diseño de 2 columnas limpias (sidebar de canales fijo + área de chat principal) con modales dedicados para Miembros e Info del espacio.
+- **Móvil (`320px` – `720px`):** flujo directo por pantallas completas:
+  - Sin canal seleccionado: barra del espacio + lista blanca compacta de canales.
+  - Al tocar un canal: vista de chat a pantalla completa con botón `← Canales` para volver y barra de escritura fija abajo.
 
 ---
 
@@ -44,12 +46,13 @@ Frontend/
 ├── src/
 │   ├── App.jsx                  → Definición de rutas públicas y protegidas
 │   ├── main.jsx                 → Punto de entrada React + BrowserRouter
-│   ├── globals.css              → Variables CSS de marca (paleta Slack) y estilos base
+│   ├── globals.css              → Variables CSS de marca y estilos base
 │   ├── Components/
 │   │   ├── Alert/               → Alertas inline de éxito, info y error
-│   │   ├── AppHeader/           → Cabecera con usuario conectado y botón Cerrar sesión
+│   │   ├── AppHeader/           → Cabecera con navegación y menú desplegable de perfil
+│   │   ├── BrandLogo/           → Identidad visual SVG propia de TeamSpace
 │   │   ├── ChannelChat/         → Detalle/CRUD del canal y chat de mensajes
-│   │   ├── ChannelSidebar/      → Lista y creación de canales
+│   │   ├── ChannelSidebar/      → Lista scrolleable y creación de canales
 │   │   ├── Form/                → TextField, TextArea y FormButton reutilizables
 │   │   └── WorkspaceList/       → Listado de espacios de trabajo en Home
 │   ├── Contexts/

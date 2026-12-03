@@ -1,5 +1,7 @@
 .ws-page {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background-color: #f8f5fa;
@@ -18,52 +20,35 @@
   gap: 14px;
 }
 
-.ws-mobile-tabs {
-  display: none;
-  background-color: #360f41;
-  padding: 8px 12px;
-  gap: 8px;
-}
-
-.ws-mobile-tab {
-  flex: 1;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  border-radius: 8px;
-  padding: 8px 6px;
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.ws-mobile-tab--active {
-  background-color: #ffffff;
-  color: var(--brand);
-}
-
+/* Layout de escritorio: 2 columnas fijas (sidebar de canales + area principal) */
 .ws-layout {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr) 300px;
+  grid-template-columns: 260px minmax(0, 1fr);
   max-width: 2000px;
   width: 100%;
   margin: 0 auto;
-  min-height: calc(100vh - 57px);
 }
 
-/* Sidebar izquierdo */
+/* Sidebar izquierdo de canales */
 .ws-sidebar {
   background-color: #3f0e40;
   color: #ffffff;
   padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
 }
 
 .ws-sidebar__inner {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  min-height: 0;
+  flex: 1;
 }
 
 .ws-sidebar__header {
@@ -88,10 +73,37 @@
   background-color: rgba(255, 255, 255, 0.18);
 }
 
+.ws-sidebar__actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ws-sidebar__action-btn {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.ws-sidebar__action-btn:hover {
+  background-color: rgba(255, 255, 255, 0.26);
+  border-color: #ffffff;
+}
+
 .ws-channels-block {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-height: 0;
+  flex: 1;
 }
 
 .ws-channels-block__top {
@@ -106,15 +118,15 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .ws-sidebar__add-btn {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: rgba(255, 255, 255, 0.16);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   border-radius: 6px;
-  padding: 4px 8px;
+  padding: 5px 10px;
   font-family: inherit;
   font-size: 0.78rem;
   font-weight: 700;
@@ -122,14 +134,14 @@
 }
 
 .ws-sidebar__add-btn:hover {
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: rgba(255, 255, 255, 0.28);
 }
 
 .ws-sidebar__form {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  background-color: rgba(0, 0, 0, 0.18);
+  background-color: rgba(0, 0, 0, 0.2);
   padding: 10px;
   border-radius: 8px;
 }
@@ -138,7 +150,7 @@
 .ws-sidebar__textarea {
   width: 100%;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.96);
   color: var(--ink);
   border-radius: 6px;
   padding: 8px 10px;
@@ -176,6 +188,9 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 2px;
 }
 
 .ws-channel-link {
@@ -184,14 +199,14 @@
   gap: 8px;
   padding: 8px 10px;
   border-radius: 7px;
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.88);
   text-decoration: none;
   font-size: 0.92rem;
   font-weight: 600;
 }
 
 .ws-channel-link:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.14);
 }
 
 .ws-channel-link--active {
@@ -201,6 +216,14 @@
 
 .ws-channel-link__hash {
   opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.ws-channel-link__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 
 .ws-channel-link__name {
@@ -209,13 +232,83 @@
   white-space: nowrap;
 }
 
+.ws-channel-link__desc {
+  display: none;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-channel-link__arrow {
+  display: none;
+  opacity: 0.55;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
 /* Contenido central */
 .ws-main {
-  padding: 20px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+/* Barra superior del workspace (oculta en escritorio donde ya esta en el sidebar; visible en movil) */
+.ws-topbar {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 18px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.ws-topbar__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ws-topbar__identity {
+  min-width: 0;
+}
+
+/* En escritorio el nombre ya esta en el sidebar izquierdo, aca mostramos solo la descripcion */
+.ws-topbar__title {
+  display: none;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-topbar__desc {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .ws-card {
@@ -226,26 +319,17 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.ws-card__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-
 .ws-card__title {
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: var(--text-primary);
   word-break: break-word;
 }
 
 .ws-card__meta {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .ws-card__description {
@@ -270,6 +354,10 @@
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.15s ease, background-color 0.15s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ws-btn:disabled {
@@ -285,6 +373,11 @@
 .ws-btn--secondary {
   background-color: #efeaf2;
   color: var(--brand);
+  border: 1px solid #dccfe4;
+}
+
+.ws-btn--secondary:hover {
+  background-color: #e4d8eb;
 }
 
 .ws-btn--danger {
@@ -294,22 +387,21 @@
 }
 
 .ws-btn--sm {
-  padding: 6px 10px;
-  font-size: 0.8rem;
+  padding: 6px 11px;
+  font-size: 0.82rem;
 }
 
 .ws-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 .ws-select {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  font-size: 0.95rem;
+  min-height: 42px;
+  padding: 8px 10px;
+  font-size: 0.92rem;
   font-family: inherit;
   border: 1.5px solid var(--border);
   border-radius: 10px;
@@ -342,8 +434,9 @@
 .ws-chat-card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   flex: 1;
+  min-height: 0;
 }
 
 .ws-chat-header {
@@ -354,6 +447,27 @@
   flex-wrap: wrap;
 }
 
+.ws-chat-header__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ws-chat-back-mobile {
+  display: none;
+  background-color: #efeaf2;
+  color: var(--brand);
+  border: 1px solid #dccfe4;
+  border-radius: 8px;
+  padding: 6px 10px;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .ws-chat-header__title {
   font-size: 1.15rem;
   font-weight: 800;
@@ -361,9 +475,9 @@
 }
 
 .ws-chat-header__desc {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .ws-confirm-box {
@@ -373,10 +487,15 @@
 .ws-messages-feed {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-height: 460px;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 6px 4px;
+}
+
+.ws-message-item:first-child {
+  margin-top: auto;
 }
 
 .ws-messages-empty {
@@ -484,6 +603,7 @@
   flex-direction: column;
   gap: 8px;
   margin-top: auto;
+  padding-top: 6px;
 }
 
 .ws-composer__row {
@@ -509,27 +629,119 @@
   flex-shrink: 0;
 }
 
-/* Panel derecho de miembros */
-.ws-members-panel {
-  background-color: var(--surface);
-  border-left: 1px solid var(--border);
-  padding: 20px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.ws-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2px 0;
 }
 
-.ws-members-panel__title {
-  font-size: 1.05rem;
+/* Modales (Miembros e Info del espacio) */
+.ws-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(24, 16, 36, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 80;
+}
+
+.ws-modal {
+  width: 100%;
+  max-width: 540px;
+  max-height: 88vh;
+  background-color: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.ws-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ws-modal__title {
+  font-size: 1.15rem;
   font-weight: 800;
   color: var(--text-primary);
+}
+
+.ws-modal__close {
+  background-color: #efeaf2;
+  color: var(--brand);
+  border: 1px solid #dccfe4;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ws-modal__add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background-color: #faf8fc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.ws-modal__subtitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ws-modal__add-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ws-modal__input {
+  flex: 1;
+  min-width: 170px;
+  min-height: 42px;
+}
+
+.ws-modal__select {
+  width: auto;
+  min-width: 90px;
+}
+
+.ws-modal__submit {
+  min-height: 42px;
+}
+
+.ws-modal__list-wrap {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ws-modal__muted {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 16px;
 }
 
 .ws-member-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ws-member-item {
@@ -559,68 +771,211 @@
 }
 
 .ws-member-item__role {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
 }
 
-.ws-divider {
-  border: none;
-  border-top: 1px solid var(--border);
-  margin: 4px 0;
+.ws-info-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-@media (max-width: 1060px) {
-  .ws-layout {
-    grid-template-columns: 240px minmax(0, 1fr);
-  }
-
-  .ws-members-panel {
-    grid-column: 1 / -1;
-    border-left: none;
-    border-top: 1px solid var(--border);
-  }
-}
-
+/* Vista Movil estilo WhatsApp (320px - 720px) */
 @media (max-width: 720px) {
-  .ws-mobile-tabs {
-    display: flex;
+  .ws-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
   }
 
   .ws-layout {
     grid-template-columns: 1fr;
-    min-height: auto;
-  }
-
-  .ws-sidebar,
-  .ws-main,
-  .ws-members-panel {
-    display: none;
-  }
-
-  .ws-panel--mobile-visible {
-    display: flex;
-  }
-
-  .ws-sidebar.ws-panel--mobile-visible {
-    display: block;
+    height: auto;
+    min-height: calc(100vh - 51px);
+    overflow: visible;
   }
 
   .ws-main {
-    padding: 14px 10px;
+    height: auto;
   }
 
-  .ws-card {
+  .ws-topbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .ws-topbar__title {
+    display: block;
+  }
+
+  .ws-topbar__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Cuando NO hay canal seleccionado: barra del workspace + lista blanca limpia estilo WhatsApp */
+  .ws-mobile--list-active .ws-layout {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ws-mobile--list-active .ws-main {
+    order: 1;
+    padding: 10px 12px 0;
+  }
+
+  .ws-mobile--list-active .ws-welcome-card {
+    display: none;
+  }
+
+  .ws-mobile--list-active .ws-sidebar {
+    order: 2;
+    flex: 0 0 auto;
+    max-height: none;
+    margin: 10px 12px 20px;
     padding: 14px;
+    background-color: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .ws-mobile--list-active .ws-sidebar__header {
+    display: none;
+  }
+
+  .ws-mobile--list-active .ws-sidebar__section-title {
+    color: var(--text-primary);
+  }
+
+  .ws-mobile--list-active .ws-sidebar__add-btn {
+    background-color: var(--brand);
+    color: #ffffff;
+    border-color: var(--brand);
+  }
+
+  .ws-mobile--list-active .ws-sidebar__form {
+    background-color: #faf8fc;
+    border: 1px solid var(--border);
+  }
+
+  .ws-mobile--list-active .ws-sidebar__input,
+  .ws-mobile--list-active .ws-sidebar__textarea {
+    border-color: var(--border);
+  }
+
+  .ws-mobile--list-active .ws-sidebar__muted,
+  .ws-mobile--list-active .ws-sidebar__placeholder {
+    color: var(--text-muted);
+    background-color: #faf8fc;
+    border: 1px solid var(--border);
+  }
+
+  .ws-mobile--list-active .ws-channel-list {
+    gap: 0;
+    overflow-y: visible;
+  }
+
+  .ws-mobile--list-active .ws-channel-list li + li {
+    border-top: 1px solid #f0ebf3;
+  }
+
+  .ws-mobile--list-active .ws-channel-link {
+    padding: 11px 6px;
+    border-radius: 8px;
+    color: var(--text-primary);
+    gap: 12px;
+  }
+
+  .ws-mobile--list-active .ws-channel-link:hover {
+    background-color: #f6f2f9;
+  }
+
+  .ws-mobile--list-active .ws-channel-link__hash {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: #efeaf2;
+    color: var(--brand);
+    font-weight: 800;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+  }
+
+  .ws-mobile--list-active .ws-channel-link__desc {
+    display: block;
+  }
+
+  .ws-mobile--list-active .ws-channel-link__arrow {
+    display: inline-block;
+  }
+
+  /* Cuando SI hay canal seleccionado: solo chat a pantalla completa */
+  .ws-mobile--chat-active .ws-sidebar,
+  .ws-mobile--chat-active .ws-topbar {
+    display: none;
+  }
+
+  .ws-mobile--chat-active .ws-main {
+    padding: 0;
+    flex: 1;
+  }
+
+  .ws-mobile--chat-active .ws-chat-card {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    min-height: calc(100vh - 51px);
+    padding: 12px;
+  }
+
+  .ws-chat-back-mobile {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ws-chat-header__title-wrap {
+    width: 100%;
+  }
+
+  .ws-messages-feed {
+    max-height: none;
+  }
+
+  .ws-composer {
+    position: sticky;
+    bottom: 0;
+    background-color: var(--surface);
+    padding-bottom: 4px;
   }
 
   .ws-composer__row {
+    gap: 8px;
+  }
+
+  .ws-modal {
+    padding: 16px;
+  }
+
+  .ws-modal__add-row {
     flex-direction: column;
     align-items: stretch;
   }
 
-  .ws-composer__btn {
+  .ws-modal__select,
+  .ws-modal__submit {
     width: 100%;
   }
 }

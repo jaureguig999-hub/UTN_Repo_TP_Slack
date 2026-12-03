@@ -7,6 +7,7 @@ import TextArea from '../../Components/Form/TextArea'
 import ChannelSidebar from '../../Components/ChannelSidebar/ChannelSidebar'
 import ChannelChat from '../../Components/ChannelChat/ChannelChat'
 import { useWorkspaceContext } from '../../Contexts/WorkspaceContext'
+import { useChannelContext } from '../../Contexts/ChannelContext'
 import useRequest from '../../hooks/useRequest'
 import {
   addWorkspaceMember,
@@ -34,11 +35,14 @@ function WorkspaceScreen() {
     reloadMembers
   } = useWorkspaceContext()
 
+  const { channel_id } = useChannelContext()
+
   const canManageWorkspace = myRole === 'owner' || myRole === 'admin'
   const isOwner = myRole === 'owner'
 
-  // Tabs en pantallas moviles (<= 720px)
-  const [mobilePanel, setMobilePanel] = useState('chat')
+  // Estado visual de modales
+  const [membersModalOpen, setMembersModalOpen] = useState(false)
+  const [infoModalOpen, setInfoModalOpen] = useState(false)
 
   // Edicion de workspace
   const [isEditingWorkspace, setIsEditingWorkspace] = useState(false)
@@ -84,6 +88,19 @@ function WorkspaceScreen() {
       setEditDescription(workspace.description || '')
     }
   }, [workspace])
+
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setMembersModalOpen(false)
+        setInfoModalOpen(false)
+      }
+    }
+    if (membersModalOpen || infoModalOpen) {
+      document.addEventListener('keydown', handleKeyDown)
+      return () => document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [membersModalOpen, infoModalOpen])
 
   async function handleUpdateWorkspace(event) {
     event.preventDefault()
@@ -180,59 +197,206 @@ function WorkspaceScreen() {
     )
   }
 
-  return (
-    <div className='ws-page'>
-      <AppHeader title={workspace?.nombre} backTo='/home' />
+  const mobileStateClass = channel_id ? ' ws-mobile--chat-active' : ' ws-mobile--list-active'
 
-      {/* Navegacion de paneles solo en pantallas pequenas (320px-720px) */}
-      <div className='ws-mobile-tabs' role='tablist' aria-label='Secciones del espacio de trabajo'>
-        <button
-          type='button'
-          className={`ws-mobile-tab${mobilePanel === 'channels' ? ' ws-mobile-tab--active' : ''}`}
-          onClick={() => setMobilePanel('channels')}
-        >
-          Canales
-        </button>
-        <button
-          type='button'
-          className={`ws-mobile-tab${mobilePanel === 'chat' ? ' ws-mobile-tab--active' : ''}`}
-          onClick={() => setMobilePanel('chat')}
-        >
-          Chat e Info
-        </button>
-        <button
-          type='button'
-          className={`ws-mobile-tab${mobilePanel === 'members' ? ' ws-mobile-tab--active' : ''}`}
-          onClick={() => setMobilePanel('members')}
-        >
-          Miembros ({members.length})
-        </button>
-      </div>
+  return (
+    <div className={`ws-page${mobileStateClass}`}>
+      <AppHeader backTo='/home' />
 
       <div className='ws-layout'>
-        {/* Sidebar izquierdo: canales */}
-        <aside className={`ws-sidebar${mobilePanel === 'channels' ? ' ws-panel--mobile-visible' : ''}`}>
+        {/* Sidebar izquierdo fijo de canales en escritorio */}
+        <aside className='ws-sidebar'>
           <ChannelSidebar
             workspace_id={workspace_id}
             workspaceName={workspace?.nombre}
             myRole={myRole}
             canManageWorkspace={canManageWorkspace}
-            onSelectChannel={() => setMobilePanel('chat')}
+            membersCount={members.length}
+            onOpenMembers={() => {
+              setMemberFeedback(null)
+              setMembersModalOpen(true)
+            }}
+            onOpenInfo={() => {
+              setIsEditingWorkspace(false)
+              setConfirmingDeleteWs(false)
+              setInfoModalOpen(true)
+            }}
           />
         </aside>
 
-        {/* Area central: detalle del workspace + chat del canal */}
-        <main className={`ws-main${mobilePanel === 'chat' ? ' ws-panel--mobile-visible' : ''}`}>
-          <section className='ws-card'>
-            <div className='ws-card__header'>
+        {/* Area principal: barra compacta solo visible en movil + chat del canal */}
+        <main className='ws-main'>
+          <section className='ws-topbar'>
+            <div className='ws-topbar__left'>
+              <div className='ws-topbar__identity'>
+                <h1 className='ws-topbar__title'>{workspace?.nombre}</h1>
+                {workspace?.description && (
+                  <p className='ws-topbar__desc'>{workspace.description}</p>
+                )}
+              </div>
+            </div>
+
+            <div className='ws-topbar__actions'>
+              <button
+                type='button'
+                className='ws-btn ws-btn--secondary ws-btn--sm'
+                onClick={() => {
+                  setMemberFeedback(null)
+                  setMembersModalOpen(true)
+                }}
+              >
+                Miembros ({members.length})
+              </button>
+
+              <button
+                type='button'
+                className='ws-btn ws-btn--secondary ws-btn--sm'
+                onClick={() => {
+                  setIsEditingWorkspace(false)
+                  setConfirmingDeleteWs(false)
+                  setInfoModalOpen(true)
+                }}
+              >
+                Info del espacio
+              </button>
+            </div>
+          </section>
+
+          <ChannelChat
+            workspace_id={workspace_id}
+            canManageWorkspace={canManageWorkspace}
+          />
+        </main>
+      </div>
+
+      {/* Modal de Miembros: formulario Agregar miembro arriba y lista scrolleable debajo */}
+      {membersModalOpen && (
+        <div
+          className='ws-modal-backdrop'
+          role='dialog'
+          aria-modal='true'
+          aria-labelledby='members-modal-title'
+          onClick={() => setMembersModalOpen(false)}
+        >
+          <div className='ws-modal' onClick={(e) => e.stopPropagation()}>
+            <div className='ws-modal__header'>
+              <h2 id='members-modal-title' className='ws-modal__title'>
+                Miembros ({members.length})
+              </h2>
+              <button
+                type='button'
+                className='ws-modal__close'
+                aria-label='Cerrar'
+                onClick={() => setMembersModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            {canManageWorkspace && (
+              <form className='ws-modal__add-form' onSubmit={handleAddMember}>
+                <h3 className='ws-modal__subtitle'>Agregar miembro</h3>
+                <div className='ws-modal__add-row'>
+                  <input
+                    type='email'
+                    className='form-field__input ws-modal__input'
+                    placeholder='Email del usuario registrado'
+                    value={memberEmail}
+                    onChange={(e) => setMemberEmail(e.target.value)}
+                    required
+                  />
+                  <select
+                    aria-label='Rol del miembro'
+                    className='ws-select ws-modal__select'
+                    value={memberRole}
+                    onChange={(e) => setMemberRole(e.target.value)}
+                  >
+                    <option value='user'>user</option>
+                    {isOwner && <option value='admin'>admin</option>}
+                  </select>
+                  <button
+                    type='submit'
+                    className='ws-btn ws-btn--primary ws-modal__submit'
+                    disabled={addingMember}
+                  >
+                    {addingMember ? 'Agregando...' : 'Agregar'}
+                  </button>
+                </div>
+                {addMemberError && <Alert type='error'>{addMemberError}</Alert>}
+              </form>
+            )}
+
+            {memberFeedback && <Alert type='success'>{memberFeedback}</Alert>}
+            {removeMemberError && <Alert type='error'>{removeMemberError}</Alert>}
+            {members_error && <Alert type='error'>{members_error}</Alert>}
+
+            <div className='ws-modal__list-wrap'>
+              {members_loading && members.length === 0 ? (
+                <p className='ws-modal__muted'>Cargando miembros...</p>
+              ) : (
+                <ul className='ws-member-list'>
+                  {members.map((member) => (
+                    <li key={member.member_id} className='ws-member-item'>
+                      <div className='ws-member-item__info'>
+                        <span className='ws-member-item__name'>{member.member_nombre}</span>
+                        <span className='ws-member-item__role'>{member.member_rol}</span>
+                      </div>
+                      {canRemoveMember(member.member_rol) && (
+                        <button
+                          type='button'
+                          className='ws-btn ws-btn--danger ws-btn--sm'
+                          disabled={removingMember}
+                          onClick={() => handleRemoveMember(member)}
+                        >
+                          Quitar
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Info, Edicion y Eliminacion del Espacio de Trabajo */}
+      {infoModalOpen && (
+        <div
+          className='ws-modal-backdrop'
+          role='dialog'
+          aria-modal='true'
+          aria-labelledby='info-modal-title'
+          onClick={() => setInfoModalOpen(false)}
+        >
+          <div className='ws-modal' onClick={(e) => e.stopPropagation()}>
+            <div className='ws-modal__header'>
+              <h2 id='info-modal-title' className='ws-modal__title'>
+                Información del espacio
+              </h2>
+              <button
+                type='button'
+                className='ws-modal__close'
+                aria-label='Cerrar'
+                onClick={() => setInfoModalOpen(false)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className='ws-info-body'>
               <div>
-                <h1 className='ws-card__title'>{workspace?.nombre}</h1>
+                <h3 className='ws-card__title'>{workspace?.nombre}</h3>
                 {workspace?.fecha_creacion && (
                   <p className='ws-card__meta'>
-                    Creado el {new Date(workspace.fecha_creacion).toLocaleDateString('es-AR')}
+                    Creado el {new Date(workspace.fecha_creacion).toLocaleDateString('es-AR')} · Tu rol: <strong>{myRole}</strong>
                   </p>
                 )}
               </div>
+
+              <p className='ws-card__description'>
+                {workspace?.description ? workspace.description : 'Sin descripción cargada.'}
+              </p>
 
               {canManageWorkspace && (
                 <div className='ws-actions'>
@@ -255,157 +419,74 @@ function WorkspaceScreen() {
                   )}
                 </div>
               )}
-            </div>
 
-            <p className='ws-card__description'>
-              {workspace?.description ? workspace.description : 'Sin descripción cargada.'}
-            </p>
-
-            {updateWorkspaceResponse && !isEditingWorkspace && (
-              <div style={{ marginTop: 12 }}>
+              {updateWorkspaceResponse && !isEditingWorkspace && (
                 <Alert type='success'>Espacio de trabajo actualizado correctamente</Alert>
-              </div>
-            )}
+              )}
 
-            {deleteWorkspaceError && (
-              <div style={{ marginTop: 12 }}>
-                <Alert type='error'>{deleteWorkspaceError}</Alert>
-              </div>
-            )}
+              {deleteWorkspaceError && <Alert type='error'>{deleteWorkspaceError}</Alert>}
 
-            {confirmingDeleteWs && isOwner && (
-              <div style={{ marginTop: 14 }}>
-                <Alert type='error'>
-                  ¿Seguro que querés eliminar este espacio de trabajo? Se borrarán también sus miembros, canales y mensajes.
-                </Alert>
-                <div className='ws-actions' style={{ marginTop: 10 }}>
-                  <button
-                    type='button'
-                    className='ws-btn ws-btn--danger ws-btn--sm'
-                    disabled={deletingWorkspace}
-                    onClick={handleDeleteWorkspace}
-                  >
-                    {deletingWorkspace ? 'Eliminando...' : 'Sí, eliminar definitivamente'}
-                  </button>
-                  <button
-                    type='button'
-                    className='ws-btn ws-btn--secondary ws-btn--sm'
-                    disabled={deletingWorkspace}
-                    onClick={() => setConfirmingDeleteWs(false)}
-                  >
-                    Cancelar
-                  </button>
+              {confirmingDeleteWs && isOwner && (
+                <div className='ws-confirm-box'>
+                  <Alert type='error'>
+                    ¿Seguro que querés eliminar este espacio de trabajo? Se borrarán también sus miembros, canales y mensajes.
+                  </Alert>
+                  <div className='ws-actions' style={{ marginTop: 10 }}>
+                    <button
+                      type='button'
+                      className='ws-btn ws-btn--danger ws-btn--sm'
+                      disabled={deletingWorkspace}
+                      onClick={handleDeleteWorkspace}
+                    >
+                      {deletingWorkspace ? 'Eliminando...' : 'Sí, eliminar definitivamente'}
+                    </button>
+                    <button
+                      type='button'
+                      className='ws-btn ws-btn--secondary ws-btn--sm'
+                      disabled={deletingWorkspace}
+                      onClick={() => setConfirmingDeleteWs(false)}
+                    >
+                      Cancelar
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {isEditingWorkspace && canManageWorkspace && (
-              <form className='ws-form' onSubmit={handleUpdateWorkspace}>
-                <hr className='ws-divider' />
-                <TextField
-                  name='edit_name'
-                  label='Nuevo nombre:'
-                  value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
-                  maxLength={NAME_MAX_LENGTH}
-                />
-                <TextArea
-                  name='edit_description'
-                  label='Nueva descripción:'
-                  value={editDescription}
-                  onChange={(e) => setEditDescription(e.target.value)}
-                  maxLength={DESCRIPTION_MAX_LENGTH}
-                  rows={3}
-                />
-                {editValidationError && <Alert type='error'>{editValidationError}</Alert>}
-                {updateWorkspaceError && <Alert type='error'>{updateWorkspaceError}</Alert>}
-                <div className='ws-actions'>
-                  <button
-                    type='submit'
-                    className='ws-btn ws-btn--primary ws-btn--sm'
-                    disabled={updatingWorkspace}
-                  >
-                    {updatingWorkspace ? 'Guardando...' : 'Guardar cambios'}
-                  </button>
-                </div>
-              </form>
-            )}
-          </section>
-
-          <ChannelChat
-            workspace_id={workspace_id}
-            canManageWorkspace={canManageWorkspace}
-          />
-        </main>
-
-        {/* Panel derecho: gestion de miembros */}
-        <aside className={`ws-members-panel${mobilePanel === 'members' ? ' ws-panel--mobile-visible' : ''}`}>
-          <h2 className='ws-members-panel__title'>Miembros ({members.length})</h2>
-
-          {members_loading && <p>Cargando miembros...</p>}
-          {members_error && <Alert type='error'>{members_error}</Alert>}
-          {removeMemberError && <Alert type='error'>{removeMemberError}</Alert>}
-          {memberFeedback && <Alert type='success'>{memberFeedback}</Alert>}
-
-          <ul className='ws-member-list'>
-            {members.map((member) => (
-              <li key={member.member_id} className='ws-member-item'>
-                <div className='ws-member-item__info'>
-                  <span className='ws-member-item__name'>{member.member_nombre}</span>
-                  <span className='ws-member-item__role'>{member.member_rol}</span>
-                </div>
-                {canRemoveMember(member.member_rol) && (
-                  <button
-                    type='button'
-                    className='ws-btn ws-btn--danger ws-btn--sm'
-                    disabled={removingMember}
-                    onClick={() => handleRemoveMember(member)}
-                  >
-                    Quitar
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-
-          {canManageWorkspace && (
-            <>
-              <hr className='ws-divider' />
-              <form className='ws-form' onSubmit={handleAddMember}>
-                <h3 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Agregar miembro</h3>
-                <TextField
-                  name='member_email'
-                  label='Email del usuario registrado:'
-                  type='email'
-                  value={memberEmail}
-                  onChange={(e) => setMemberEmail(e.target.value)}
-                  placeholder='usuario@mail.com'
-                />
-                <div className='form-field'>
-                  <label className='form-field__label' htmlFor='member_role'>Rol:</label>
-                  <select
-                    id='member_role'
-                    className='ws-select'
-                    value={memberRole}
-                    onChange={(e) => setMemberRole(e.target.value)}
-                  >
-                    <option value='user'>user</option>
-                    {isOwner && <option value='admin'>admin</option>}
-                  </select>
-                </div>
-                {addMemberError && <Alert type='error'>{addMemberError}</Alert>}
-                <button
-                  type='submit'
-                  className='ws-btn ws-btn--primary'
-                  disabled={addingMember}
-                >
-                  {addingMember ? 'Agregando...' : 'Agregar miembro'}
-                </button>
-              </form>
-            </>
-          )}
-        </aside>
-      </div>
+              {isEditingWorkspace && canManageWorkspace && (
+                <form className='ws-form' onSubmit={handleUpdateWorkspace}>
+                  <hr className='ws-divider' />
+                  <TextField
+                    name='edit_name'
+                    label='Nuevo nombre:'
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    maxLength={NAME_MAX_LENGTH}
+                  />
+                  <TextArea
+                    name='edit_description'
+                    label='Nueva descripción:'
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    maxLength={DESCRIPTION_MAX_LENGTH}
+                    rows={3}
+                  />
+                  {editValidationError && <Alert type='error'>{editValidationError}</Alert>}
+                  {updateWorkspaceError && <Alert type='error'>{updateWorkspaceError}</Alert>}
+                  <div className='ws-actions'>
+                    <button
+                      type='submit'
+                      className='ws-btn ws-btn--primary ws-btn--sm'
+                      disabled={updatingWorkspace}
+                    >
+                      {updatingWorkspace ? 'Guardando...' : 'Guardar cambios'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -174,14 +174,14 @@ export default function ChannelChat({ workspace_id, canManageWorkspace }) {
 
   if (!channel_id) {
     return (
-      <section className='ws-card'>
-        <h2 className='ws-card__title' style={{ fontSize: '1.1rem', marginBottom: 8 }}>
+      <section className='ws-card ws-welcome-card'>
+        <h2 className='ws-card__title' style={{ fontSize: '1.15rem', marginBottom: 8 }}>
           Canales y mensajería
         </h2>
         {channels.length > 0 ? (
           <>
-            <p className='ws-card__description' style={{ color: 'var(--text-muted)', marginBottom: 12 }}>
-              Seleccioná un canal para ver su detalle y empezar a chatear:
+            <p className='ws-card__description' style={{ color: 'var(--text-muted)', marginBottom: 14 }}>
+              Elegí un canal de la barra lateral o tocá uno de estos accesos rápidos para abrir el chat:
             </p>
             <div className='ws-channel-pills'>
               {channels.map((ch) => (
@@ -198,6 +198,7 @@ export default function ChannelChat({ workspace_id, canManageWorkspace }) {
         ) : (
           <p className='ws-card__description' style={{ color: 'var(--text-muted)' }}>
             Todavía no hay canales en este espacio de trabajo.
+            {canManageWorkspace ? ' Creá el primero desde el botón "+ Nuevo canal" en la barra de canales.' : ''}
           </p>
         )}
       </section>
@@ -216,6 +217,11 @@ export default function ChannelChat({ workspace_id, canManageWorkspace }) {
     return (
       <section className='ws-card'>
         <Alert type='error'>{active_channel_error}</Alert>
+        <div style={{ marginTop: 12 }}>
+          <Link to={`/workspace/${workspace_id}`} className='ws-btn ws-btn--secondary ws-btn--sm'>
+            ← Volver a canales
+          </Link>
+        </div>
       </section>
     )
   }
@@ -224,11 +230,20 @@ export default function ChannelChat({ workspace_id, canManageWorkspace }) {
     <section className='ws-card ws-chat-card'>
       {/* Header del canal activo */}
       <div className='ws-chat-header'>
-        <div>
-          <h2 className='ws-chat-header__title'># {activeChannel?.nombre}</h2>
-          <p className='ws-chat-header__desc'>
-            {activeChannel?.descripcion || 'Sin descripción para este canal.'}
-          </p>
+        <div className='ws-chat-header__title-wrap'>
+          <Link
+            to={`/workspace/${workspace_id}`}
+            className='ws-chat-back-mobile'
+            title='Volver a la lista de canales'
+          >
+            ← Canales
+          </Link>
+          <div>
+            <h2 className='ws-chat-header__title'># {activeChannel?.nombre}</h2>
+            <p className='ws-chat-header__desc'>
+              {activeChannel?.descripcion || 'Sin descripción para este canal.'}
+            </p>
+          </div>
         </div>
 
         <div className='ws-actions'>
@@ -238,7 +253,7 @@ export default function ChannelChat({ workspace_id, canManageWorkspace }) {
             onClick={() => reloadMessages(false)}
             disabled={messages_loading}
           >
-            {messages_loading ? 'Actualizando...' : 'Actualizar'}
+            {messages_loading ? 'Actualizando...' : '↻ Actualizar'}
           </button>
 
           {canManageWorkspace && (
@@ -431,7 +446,7 @@ export default function ChannelChat({ workspace_id, canManageWorkspace }) {
         <div className='ws-composer__row'>
           <textarea
             className='ws-composer__input'
-            placeholder={`Enviar un mensaje a #${activeChannel?.nombre || 'canal'} (Enter para enviar)`}
+            placeholder={`Escribí un mensaje en #${activeChannel?.nombre || 'canal'}...`}
             rows={2}
             maxLength={MESSAGE_MAX_LENGTH}
             value={newMessage}

@@ -13,7 +13,9 @@ export default function ChannelSidebar({
   workspaceName,
   myRole,
   canManageWorkspace,
-  onSelectChannel
+  membersCount = 0,
+  onOpenMembers,
+  onOpenInfo
 }) {
   const navigate = useNavigate()
   const {
@@ -59,7 +61,6 @@ export default function ChannelSidebar({
       const createdId = res.data?.channel_created?._id
       if (createdId) {
         navigate(`/workspace/${workspace_id}/${createdId}`)
-        onSelectChannel?.()
       }
       return res
     })
@@ -70,6 +71,22 @@ export default function ChannelSidebar({
       <div className='ws-sidebar__header'>
         <h2 className='ws-sidebar__name'>{workspaceName}</h2>
         {myRole && <span className='ws-sidebar__role'>Rol: {myRole}</span>}
+        <div className='ws-sidebar__actions'>
+          <button
+            type='button'
+            className='ws-sidebar__action-btn'
+            onClick={onOpenMembers}
+          >
+            Miembros ({membersCount})
+          </button>
+          <button
+            type='button'
+            className='ws-sidebar__action-btn'
+            onClick={onOpenInfo}
+          >
+            Info
+          </button>
+        </div>
       </div>
 
       <div className='ws-channels-block'>
@@ -81,7 +98,7 @@ export default function ChannelSidebar({
               className='ws-sidebar__add-btn'
               onClick={() => setShowCreateForm((prev) => !prev)}
             >
-              {showCreateForm ? 'Cerrar' : '+ Nuevo'}
+              {showCreateForm ? 'Cerrar' : '+ Nuevo canal'}
             </button>
           )}
         </div>
@@ -122,7 +139,7 @@ export default function ChannelSidebar({
         {!channels_loading && !channels_error && channels.length === 0 && (
           <p className='ws-sidebar__placeholder'>
             {canManageWorkspace
-              ? 'Todavía no hay canales. Creá el primero con "+ Nuevo".'
+              ? 'Todavía no hay canales. Creá el primero con "+ Nuevo canal".'
               : 'Este espacio todavía no tiene canales.'}
           </p>
         )}
@@ -135,10 +152,15 @@ export default function ChannelSidebar({
                 <Link
                   to={`/workspace/${workspace_id}/${channel._id}`}
                   className={`ws-channel-link${isActive ? ' ws-channel-link--active' : ''}`}
-                  onClick={() => onSelectChannel?.()}
                 >
                   <span className='ws-channel-link__hash'>#</span>
-                  <span className='ws-channel-link__name'>{channel.nombre}</span>
+                  <span className='ws-channel-link__info'>
+                    <span className='ws-channel-link__name'>{channel.nombre}</span>
+                    {channel.descripcion && (
+                      <span className='ws-channel-link__desc'>{channel.descripcion}</span>
+                    )}
+                  </span>
+                  <span className='ws-channel-link__arrow' aria-hidden='true'>›</span>
                 </Link>
               </li>
             )

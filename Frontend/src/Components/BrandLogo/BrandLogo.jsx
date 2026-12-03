@@ -1,9 +1,9 @@
 import React from 'react'
 import './BrandLogo.css'
 
-export default function BrandLogo({ compact = false, light = false }) {
+export default function BrandLogo({ compact = false, light = false, hideTextOnMobile = false }) {
   return (
-    <span className={`brand-logo${compact ? ' brand-logo--compact' : ''}${light ? ' brand-logo--light' : ''}`}>
+    <span className={`brand-logo${compact ? ' brand-logo--compact' : ''}${light ? ' brand-logo--light' : ''}${hideTextOnMobile ? ' brand-logo--icon-mobile' : ''}`}>
       <svg
         className='brand-logo__icon'
         viewBox='0 0 32 32'

@@ -35,3 +35,9 @@
   font-size: 0.78rem;
   color: var(--text-muted);
 }
+
+@media (max-width: 420px) {
+  .brand-logo--icon-mobile .brand-logo__text {
+    display: none;
+  }
+}

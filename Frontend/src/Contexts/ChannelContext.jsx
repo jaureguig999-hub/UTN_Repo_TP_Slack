@@ -6,8 +6,6 @@ import { getChannelMessages } from "../services/messageService"
 
 export const ChannelContext = createContext(null)
 
-const POLLING_INTERVAL_MS = 8000
-
 export function ChannelContextProvider() {
     const { workspace_id, channel_id } = useParams()
 
@@ -80,19 +78,6 @@ export function ChannelContextProvider() {
         reloadActiveChannel()
         reloadMessages(false)
     }, [channel_id, reloadActiveChannel, reloadMessages])
-
-    // Actualizacion automatica cada 8 segundos cuando la pestana esta visible
-    useEffect(() => {
-        if (!workspace_id || !channel_id) return
-
-        const intervalId = setInterval(() => {
-            if (document.visibilityState === 'visible') {
-                reloadMessages(true)
-            }
-        }, POLLING_INTERVAL_MS)
-
-        return () => clearInterval(intervalId)
-    }, [workspace_id, channel_id, reloadMessages])
 
     const channels = channels_response?.data?.channels || []
     const activeChannel = channel_id ? (active_channel_response?.data?.channel || null) : null
